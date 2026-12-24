@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>别急着删掉那块纯黑填充：VLA 模型中隐式寄存器的发现、因果拆解与七底座实证</title>
-    <meta name="description" content="从一块纯黑 letterbox 填充引发的反常出发，横跨 7 个独立 VLA 架构家族（含 NVIDIA Isaac GR00T N1.5/N1.6/N1.7）、75 个闭环实验臂、15,000 局配对闭环与 5×40 场景离线审计，揭示图像黑边、空相机、动作空间补零与双向 DiT 动作块尾部的隐式寄存器机制及零训练 +log(m) 重标定解法。">
+    <title>别急着删掉那块纯黑填充：VLA 与世界动作模型中隐式寄存器的发现、因果拆解与八底座实证</title>
+    <meta name="description" content="从一块纯黑 letterbox 填充引发的反常出发，横跨 8 个独立 VLA／WAM 架构家族（含 NVIDIA GR00T N1.5/N1.6/N1.7 与开源世界动作模型 NVIDIA Cosmos-Policy）、90 个闭环实验臂、18,000 局配对闭环，揭示图像黑边、空相机、动作空间补零、双向 DiT 尾部与 WAM 空白／未来世界潜帧的隐式寄存器机制及零训练 +log(m) 解法。">
     <style>
         :root {
             --bg: #fcfbf9;
@@ -460,40 +460,41 @@
             <nav class="toc-nav" aria-label="文章目录">
                 <a href="#intuition">一、直觉与反常</a>
                 <a href="#design">二、实验设计</a>
-                <a href="#results">三、七底座实证结果</a>
-                <a href="#takeaways">四、工程启示</a>
+                <a href="#results">三、八底座实证结果</a>
+                <a href="#wam">四、WAM 颠覆发现</a>
+                <a href="#takeaways">五、工程启示</a>
             </nav>
         </div>
     </header>
 
     <section class="hero">
-        <span class="eyebrow">VLA Mechanistic Interpretability &amp; Efficiency · 2026-12-24</span>
-        <h1>别急着删掉那块纯黑填充：VLA 模型中隐式寄存器的发现、因果拆解与七底座实证</h1>
+        <span class="eyebrow">VLA &amp; World Action Model Interpretability · 2026-12-24</span>
+        <h1>别急着删掉那块纯黑填充：VLA 与世界动作模型中隐式寄存器的发现、因果拆解与八底座实证</h1>
         <p class="hero-lead">
-            在给视觉—语言—动作 (VLA) 模型做推理加速时，全社区都默认 letterbox 纯黑边、空相机占位槽、高维动作补零维，乃至双向 DiT 里永远不执行的动作块尾部都是“无用废料”。但在跨 <strong>7 个独立 VLA 底座家族（含 NVIDIA Isaac GR00T N1.5 / N1.6 / N1.7）、15,000 局封存配对闭环</strong>的因果实验中，删去 25% 纯黑边令成功率暴跌 18.0～36.5 个百分点，屏蔽双向 DiT 动作块尾部令 GR00T-N1.7 骤降 14.0 个百分点——而只需几行代码、零参数微调的 <code>+log(m)</code> 键对数质量重标定，即可在全部 5 个双向／黑边闭环底座上稳定挽回性能，并由因果 Qwen3-VL 划清其生效边界。
+            在给视觉—语言—动作 (VLA) 或世界动作模型 (WAM) 做加速时，全社区都默认 letterbox 黑边、空相机、动作补零维、双向 DiT 尾部以及 WAM 的空白／未执行未来潜帧是“多余废料”。但在横跨 <strong>8 个独立 VLA／WAM 家族（含 GR00T N1.5/N1.6/N1.7 与 Cosmos-Policy WAM）、18,000 局封存配对闭环</strong>的因果实验中：删去 25% 黑边暴跌 18～36.5 pp；在 Cosmos-Policy 上删去 75% 真实相机画面仍能拿到 79.0%，而删去显式 <code>blank</code> 帧或屏蔽未执行未来世界帧却直接坍塌至 <strong>0.0% / 8.0%</strong>——可把它们跨任务替换为他图同类帧竟保持 <strong>98.0%～98.5% 零损耗</strong>！
         </p>
         <div class="meta-row">
             <span>作者：Pengjin2005 (JynP)</span>
             <span>日期：2026 年 12 月 24 日</span>
-            <span>涵盖底座：Motus π<sub>0.5</sub> · FlashVLA π<sub>0.5</sub> · OpenPI π<sub>0.5</sub> · OpenVLA-OFT 7.5B · SmolVLA 0.45B · RDT-1B · NVIDIA GR00T N1.5/N1.6/N1.7</span>
+            <span>涵盖底座：Motus π<sub>0.5</sub> · FlashVLA π<sub>0.5</sub> · OpenPI π<sub>0.5</sub> · OpenVLA-OFT 7.5B · SmolVLA 0.45B · RDT-1B · GR00T N1.5/N1.6/N1.7 · Cosmos-Policy WAM</span>
         </div>
 
         <div class="stat-strip">
             <div class="stat-card">
-                <div class="stat-value">7 大家族</div>
-                <div class="stat-label">PaliGemma / Llama-2 / SmolLM2 / Qwen3-VL / DiT</div>
+                <div class="stat-value">8 大家族</div>
+                <div class="stat-label">7 大 VLA + 3D 视频扩散 WAM</div>
             </div>
             <div class="stat-card">
-                <div class="stat-value">15,000 局</div>
-                <div class="stat-label">75 臂严格同源配对闭环 + 5×40 离线审计</div>
+                <div class="stat-value">18,000 局</div>
+                <div class="stat-label">90 臂严格同源配对闭环评测</div>
             </div>
             <div class="stat-card">
-                <div class="stat-value">5 / 5 双向</div>
-                <div class="stat-label">零训练 +log(m) 标定全胜 &amp; 边界清晰</div>
+                <div class="stat-value">6 / 6 双向</div>
+                <div class="stat-label">零训练 +log(m) 全胜（WAM +31.5 pp）</div>
             </div>
             <div class="stat-card">
-                <div class="stat-value">−14.0 pp</div>
-                <div class="stat-label">GR00T-N1.7 双向 DiT 尾部寄存器因果实证</div>
+                <div class="stat-value">14.5% vs 98.5%</div>
+                <div class="stat-label">WAM 未来帧屏蔽暴跌 vs 跨任务换帧无损</div>
             </div>
         </div>
     </section>
@@ -663,9 +664,9 @@
             实验在各底座上均安排严格同词元数的四级对照：<code>裸删 (drop)</code> → <code>均值折叠无标定 (uncal)</code> → <code>均值折叠 + ln(m) 双向标定 (cal_both)</code> → <code>广播回全部原始 RoPE 位置 (broadcast_native_pos)</code>。最后一项用于精准剥离“位置编码数量”与“softmax 质量权重”的贡献。
         </p>
 
-        <h3>4. 七底座跨架构矩阵与三项阴性对照</h3>
+        <h3>4. 八底座（VLA + WAM）跨架构矩阵与三项阴性对照</h3>
         <p>
-            实验覆盖 5 类完全独立的模型架构与 2 套主流仿真基准，所有权重均逐字节核对官方 LFS SHA-256，所有闭环实验强制逐局匹配相同初始状态哈希（零错配），统计检验统一采用精确双侧 McNemar 与 10,000 次分层自助 95% 置信区间；同时纳入三项阴性对照（0% 黑边底座的几何边沿、正确屏蔽的空相机、因果行动专家的块尾部截断）防止“动任何东西都掉点”的假阳性。
+            实验覆盖 6 类完全独立的模型架构（涵盖 7 大 VLA 与首个纯 3D 视频扩散世界动作模型 WAM）与 2 套主流仿真基准，所有权重均逐字节核对官方 LFS SHA-256，所有闭环实验强制逐局匹配相同初始状态哈希（零错配），统计检验统一采用精确双侧 McNemar 与 10,000 次分层自助 95% 置信区间；同时纳入三项阴性对照防止假阳性。
         </p>
 
         <div class="table-wrap">
@@ -721,11 +722,17 @@
                         <td>56%～95% 动作补零（32/128/132 维）+ 双向动作块尾部 + 空相机／模拟黑边</td>
                         <td>三代基座各 <strong>40 场景</strong> + N1.7-LIBERO 80 点 + <strong>13 臂 2,600 局</strong>闭环</td>
                     </tr>
+                    <tr>
+                        <td><strong>NVIDIA Cosmos-Policy<br>(WAM, 2B)</strong></td>
+                        <td>Wan2.1 VAE + <strong>双向 28L 3D 视频扩散 DiT</strong>（无独立动作头）</td>
+                        <td>位置 0 显式 <code>blank</code> 潜帧 + 4 帧未执行未来世界／价值潜帧（9 帧占 5 帧）</td>
+                        <td>80 检查点 × 15 臂离线 + <strong>15 臂 3,000 局</strong> LIBERO 闭环</td>
+                    </tr>
                 </tbody>
             </table>
         </div>
 
-        <h2 id="results">三、实验结果：15,000 局闭环与七大底座交出的答卷</h2>
+        <h2 id="results">三、实验结果：18,000 局闭环与八大 VLA／WAM 底座交出的答卷</h2>
 
         <h3>1. 破解最初的“FlashVLA vs Motus 符号反转”之谜</h3>
 
@@ -799,16 +806,16 @@
             </p>
         </div>
 
-        <h3>3. 五底座闭环通杀：<code>+log(m)</code> 零训练重标定无一例外显著有效</h3>
+        <h3>3. 六大双向／扩散闭环底座通杀：<code>+log(m)</code> 零训练重标定无一例外显著有效</h3>
 
         <p>
-            无论底座是否自带黑边，也无论搭配哪类剪枝器（Dense 删边、FastV、BiSelect 或已微调压缩器 C8），只要把待丢弃词元聚合成少量寄存器并双向施加 <code>+log(m)</code> 偏置，在全部 <strong>5 个独立闭环底座</strong>上都稳定击败同词元数的未标定折叠：
+            无论底座是双向视觉前缀 VLA 还是纯 3D 视频扩散世界动作模型，只要把待丢弃词元聚合成少量寄存器并施加 <code>+log(m)</code> 键对数偏置，在全部 <strong>6 个独立双向／扩散闭环底座</strong>上都稳定击败同词元数的未标定折叠：
         </p>
 
         <figure>
-            <svg viewBox="0 0 820 330" role="img" aria-label="五个独立 VLA 闭环底座上裸剪枝、未标定聚合与 +log(m) 零训练标定成功率对比图">
+            <svg viewBox="0 0 820 385" role="img" aria-label="六个独立双向 VLA 与 WAM 闭环底座上裸剪枝、未标定聚合与 +log(m) 零训练标定成功率对比图">
                 <!-- Title -->
-                <text x="16" y="24" font-size="13.5" font-weight="700" fill="#111827">5 个独立 VLA 底座闭环成功率对比（200 局配对评测，%）</text>
+                <text x="16" y="24" font-size="13.5" font-weight="700" fill="#111827">6 个独立 VLA / WAM 双向底座闭环成功率对比（200 局配对评测，%）</text>
                 <!-- Legend -->
                 <rect x="445" y="11" width="12" height="12" rx="2" fill="#cbd5e1"/>
                 <text x="462" y="21" font-size="11.5" fill="#475569">裸删 / 裸剪枝</text>
@@ -817,62 +824,71 @@
                 <rect x="692" y="11" width="12" height="12" rx="2" fill="#203c7f"/>
                 <text x="709" y="21" font-size="11.5" fill="#111827" font-weight="650">+log(m) 标定 (cal)</text>
 
-                <!-- Grid lines (x=215 is 0%, width=550 -> 5.5px per 1%) -->
-                <line x1="215" y1="42" x2="215" y2="300" stroke="#cbd5e1" stroke-width="1"/>
-                <line x1="352.5" y1="42" x2="352.5" y2="300" stroke="#eef2f7" stroke-width="1" stroke-dasharray="3,3"/>
-                <line x1="490" y1="42" x2="490" y2="300" stroke="#eef2f7" stroke-width="1" stroke-dasharray="3,3"/>
-                <line x1="627.5" y1="42" x2="627.5" y2="300" stroke="#eef2f7" stroke-width="1" stroke-dasharray="3,3"/>
-                <line x1="765" y1="42" x2="765" y2="300" stroke="#eef2f7" stroke-width="1" stroke-dasharray="3,3"/>
-                <text x="215" y="318" text-anchor="middle" font-size="11" fill="#64748b">0%</text>
-                <text x="352.5" y="318" text-anchor="middle" font-size="11" fill="#64748b">25%</text>
-                <text x="490" y="318" text-anchor="middle" font-size="11" fill="#64748b">50%</text>
-                <text x="627.5" y="318" text-anchor="middle" font-size="11" fill="#64748b">75%</text>
-                <text x="765" y="318" text-anchor="middle" font-size="11" fill="#64748b">100%</text>
+                <!-- Grid lines (x=225 is 0%, width=540 -> 5.4px per 1%) -->
+                <line x1="225" y1="42" x2="225" y2="354" stroke="#cbd5e1" stroke-width="1"/>
+                <line x1="360" y1="42" x2="360" y2="354" stroke="#eef2f7" stroke-width="1" stroke-dasharray="3,3"/>
+                <line x1="495" y1="42" x2="495" y2="354" stroke="#eef2f7" stroke-width="1" stroke-dasharray="3,3"/>
+                <line x1="630" y1="42" x2="630" y2="354" stroke="#eef2f7" stroke-width="1" stroke-dasharray="3,3"/>
+                <line x1="765" y1="42" x2="765" y2="354" stroke="#eef2f7" stroke-width="1" stroke-dasharray="3,3"/>
+                <text x="225" y="372" text-anchor="middle" font-size="11" fill="#64748b">0%</text>
+                <text x="360" y="372" text-anchor="middle" font-size="11" fill="#64748b">25%</text>
+                <text x="495" y="372" text-anchor="middle" font-size="11" fill="#64748b">50%</text>
+                <text x="630" y="372" text-anchor="middle" font-size="11" fill="#64748b">75%</text>
+                <text x="765" y="372" text-anchor="middle" font-size="11" fill="#64748b">100%</text>
 
                 <!-- Row 1: Motus Dense (40.5 / 39.0 / 54.0) -->
-                <text x="204" y="64" text-anchor="end" font-size="12" font-weight="650" fill="#1b2230">Motus π₀.₅ (Dense +6)</text>
-                <rect x="215" y="47" width="222.8" height="10" rx="3" fill="#cbd5e1"/>
-                <text x="443" y="56" font-size="10.5" fill="#64748b">40.5%</text>
-                <rect x="215" y="59" width="214.5" height="10" rx="3" fill="#7c98c9"/>
-                <text x="435" y="68" font-size="10.5" fill="#475569">39.0%</text>
-                <rect x="215" y="71" width="297.0" height="11" rx="3" fill="#203c7f"/>
-                <text x="518" y="80" font-size="11" font-weight="700" fill="#203c7f">54.0% (+15.0 pp)</text>
+                <text x="214" y="64" text-anchor="end" font-size="11.8" font-weight="650" fill="#1b2230">Motus π₀.₅ (Dense +6)</text>
+                <rect x="225" y="47" width="218.7" height="10" rx="3" fill="#cbd5e1"/>
+                <text x="449" y="56" font-size="10.5" fill="#64748b">40.5%</text>
+                <rect x="225" y="59" width="210.6" height="10" rx="3" fill="#7c98c9"/>
+                <text x="441" y="68" font-size="10.5" fill="#475569">39.0%</text>
+                <rect x="225" y="71" width="291.6" height="11" rx="3" fill="#203c7f"/>
+                <text x="522" y="80" font-size="11" font-weight="700" fill="#203c7f">54.0% (+15.0 pp)</text>
 
                 <!-- Row 2: FlashVLA Dense (53.0 / - / 82.0) -->
-                <text x="204" y="114" text-anchor="end" font-size="12" font-weight="650" fill="#1b2230">FlashVLA π₀.₅ (Dense +6)</text>
-                <rect x="215" y="99" width="291.5" height="11" rx="3" fill="#cbd5e1"/>
-                <text x="512" y="109" font-size="10.5" fill="#64748b">53.0%</text>
-                <rect x="215" y="113" width="451.0" height="12" rx="3" fill="#203c7f"/>
-                <text x="672" y="123" font-size="11" font-weight="700" fill="#203c7f">82.0% (+29.0 pp)</text>
+                <text x="214" y="114" text-anchor="end" font-size="11.8" font-weight="650" fill="#1b2230">FlashVLA π₀.₅ (Dense +6)</text>
+                <rect x="225" y="99" width="286.2" height="11" rx="3" fill="#cbd5e1"/>
+                <text x="517" y="109" font-size="10.5" fill="#64748b">53.0%</text>
+                <rect x="225" y="113" width="442.8" height="12" rx="3" fill="#203c7f"/>
+                <text x="673" y="123" font-size="11" font-weight="700" fill="#203c7f">82.0% (+29.0 pp)</text>
 
                 <!-- Row 3: OpenPI LIBERO FastV (32.0 / 50.0 / 65.5) -->
-                <text x="204" y="164" text-anchor="end" font-size="12" font-weight="650" fill="#1b2230">OpenPI π₀.₅ (LIBERO FastV)</text>
-                <rect x="215" y="147" width="176.0" height="10" rx="3" fill="#cbd5e1"/>
-                <text x="396" y="156" font-size="10.5" fill="#64748b">32.0%</text>
-                <rect x="215" y="159" width="275.0" height="10" rx="3" fill="#7c98c9"/>
-                <text x="495" y="168" font-size="10.5" fill="#475569">50.0%</text>
-                <rect x="215" y="171" width="360.3" height="11" rx="3" fill="#203c7f"/>
-                <text x="581" y="180" font-size="11" font-weight="700" fill="#203c7f">65.5% (+15.5 pp)</text>
+                <text x="214" y="164" text-anchor="end" font-size="11.8" font-weight="650" fill="#1b2230">OpenPI π₀.₅ (LIBERO FastV)</text>
+                <rect x="225" y="147" width="172.8" height="10" rx="3" fill="#cbd5e1"/>
+                <text x="403" y="156" font-size="10.5" fill="#64748b">32.0%</text>
+                <rect x="225" y="159" width="270.0" height="10" rx="3" fill="#7c98c9"/>
+                <text x="500" y="168" font-size="10.5" fill="#475569">50.0%</text>
+                <rect x="225" y="171" width="353.7" height="11" rx="3" fill="#203c7f"/>
+                <text x="584" y="180" font-size="11" font-weight="700" fill="#203c7f">65.5% (+15.5 pp)</text>
 
                 <!-- Row 4: OpenVLA-OFT FastV (74.5 / 87.5 / 94.0) -->
-                <text x="204" y="216" text-anchor="end" font-size="12" font-weight="650" fill="#1b2230">OpenVLA-OFT 7B (FastV)</text>
-                <rect x="215" y="199" width="409.8" height="10" rx="3" fill="#cbd5e1"/>
-                <text x="630" y="208" font-size="10.5" fill="#64748b">74.5%</text>
-                <rect x="215" y="211" width="481.3" height="10" rx="3" fill="#7c98c9"/>
-                <text x="702" y="220" font-size="10.5" fill="#475569">87.5%</text>
-                <rect x="215" y="223" width="517.0" height="11" rx="3" fill="#203c7f"/>
-                <text x="737" y="232" font-size="11" font-weight="700" fill="#203c7f">94.0%</text>
+                <text x="214" y="216" text-anchor="end" font-size="11.8" font-weight="650" fill="#1b2230">OpenVLA-OFT 7B (FastV)</text>
+                <rect x="225" y="199" width="402.3" height="10" rx="3" fill="#cbd5e1"/>
+                <text x="633" y="208" font-size="10.5" fill="#64748b">74.5%</text>
+                <rect x="225" y="211" width="472.5" height="10" rx="3" fill="#7c98c9"/>
+                <text x="703" y="220" font-size="10.5" fill="#475569">87.5%</text>
+                <rect x="225" y="223" width="507.6" height="11" rx="3" fill="#203c7f"/>
+                <text x="738" y="232" font-size="11" font-weight="700" fill="#203c7f">94.0%</text>
 
                 <!-- Row 5: SmolVLA FastV (12.5 / 19.0 / 32.0) -->
-                <text x="204" y="268" text-anchor="end" font-size="12" font-weight="650" fill="#1b2230">SmolVLA 0.45B (LIBERO FastV)</text>
-                <rect x="215" y="251" width="68.8" height="10" rx="3" fill="#cbd5e1"/>
-                <text x="289" y="260" font-size="10.5" fill="#64748b">12.5%</text>
-                <rect x="215" y="263" width="104.5" height="10" rx="3" fill="#7c98c9"/>
-                <text x="325" y="272" font-size="10.5" fill="#475569">19.0%</text>
-                <rect x="215" y="275" width="176.0" height="11" rx="3" fill="#203c7f"/>
-                <text x="397" y="284" font-size="11" font-weight="700" fill="#203c7f">32.0% (+13.0 pp)</text>
+                <text x="214" y="268" text-anchor="end" font-size="11.8" font-weight="650" fill="#1b2230">SmolVLA 0.45B (FastV)</text>
+                <rect x="225" y="251" width="67.5" height="10" rx="3" fill="#cbd5e1"/>
+                <text x="298" y="260" font-size="10.5" fill="#64748b">12.5%</text>
+                <rect x="225" y="263" width="102.6" height="10" rx="3" fill="#7c98c9"/>
+                <text x="333" y="272" font-size="10.5" fill="#475569">19.0%</text>
+                <rect x="225" y="275" width="172.8" height="11" rx="3" fill="#203c7f"/>
+                <text x="403" y="284" font-size="11" font-weight="700" fill="#203c7f">32.0% (+13.0 pp)</text>
+
+                <!-- Row 6: Cosmos-Policy WAM Future/Value 196x fold (8.0 / 9.5 / 41.0) -->
+                <text x="214" y="320" text-anchor="end" font-size="11.8" font-weight="700" fill="#1f6f54">Cosmos-Policy WAM (未来帧)</text>
+                <rect x="225" y="303" width="43.2" height="10" rx="3" fill="#cbd5e1"/>
+                <text x="274" y="312" font-size="10.5" fill="#64748b">8.0%</text>
+                <rect x="225" y="315" width="51.3" height="10" rx="3" fill="#7c98c9"/>
+                <text x="282" y="324" font-size="10.5" fill="#475569">9.5%</text>
+                <rect x="225" y="327" width="221.4" height="11" rx="3" fill="#1f6f54"/>
+                <text x="452" y="336" font-size="11" font-weight="700" fill="#1f6f54">41.0% (+31.5 pp)</text>
             </svg>
-            <figcaption>图 2：零训练双向 <code>+log(m)</code> 标定在全部 5 个独立闭环底座上的提升。注：OpenVLA-OFT 搭配 BiSelect + 16 校准寄存器（80 词元，84.4% 压缩）更进一步达到 <strong>96.5%</strong>（相对 Dense 98.0% <em>p</em> = 0.508，统计无损）。</figcaption>
+            <figcaption>图 2：零训练 <code>+log(m)</code> 标定在全部 6 个独立双向 VLA／WAM 闭环底座上的显著增益。注：Cosmos-Policy 当前观测 75% 压缩加 <code>+log(m)</code> 亦由 79.0% 提至 <strong>87.0% (+8.0 pp)</strong>；OpenVLA-OFT BiSelect + 16 校准寄存器达 <strong>96.5%</strong>（相对 Dense 98.0% 统计无损）。</figcaption>
         </figure>
 
         <div class="table-wrap">
@@ -951,6 +967,22 @@
                         <td class="num-col">19.0%</td>
                         <td class="num-col pos">32.0%</td>
                         <td><span class="pos">+13.0 pp</span> vs <code>uncal</code> (<em>p</em> = 6.86×10<sup>−4</sup>，Object +34 pp)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cosmos-Policy WAM</strong>（未来/价值 196×）</td>
+                        <td>784 → 4 词元</td>
+                        <td class="num-col">8.0%</td>
+                        <td class="num-col">9.5%</td>
+                        <td class="num-col pos">41.0%</td>
+                        <td><span class="pos">+31.5 pp</span> vs <code>uncal</code> (<em>p</em> = 3.43×10<sup>−15</sup>，Object 32→82%)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cosmos-Policy WAM</strong>（当前视觉 75%）</td>
+                        <td>98 → 106 (+8)</td>
+                        <td class="num-col">79.0%</td>
+                        <td class="num-col">84.0%</td>
+                        <td class="num-col pos">87.0%</td>
+                        <td><span class="pos">+8.0 pp</span> vs 裸剪枝 (<em>p</em> = 0.0139，Object 100%，Long +16 pp)</td>
                     </tr>
                 </tbody>
             </table>
@@ -1104,13 +1136,143 @@
             三代预训练基座离线探测同样印证了双向 DiT 时间尾部的因果路径：在 <code>GR00T-N1.7-3B</code> 上，仅掩码尾部自注意（<code>horizon_tail_mask_self_attn</code>）与物理截断尾部（<code>horizon_tail_drop</code>）的动作偏移四位小数一致（双臂 <code>2.1986</code> 对 <code>2.1992</code>，单臂 <code>0.5618</code> 对 <code>0.5621</code>），说明 100% 的退化都经由双向自注意反向注入；在 <code>N1.5</code> 与 <code>N1.6</code> 上扰动尾部噪声更令 RMSE 飙升至 <code>0.348～0.369</code>。
         </p>
 
-        <h2 id="takeaways">四、给 VLA 研究者与工程实践者的五条直接启示</h2>
+        <h2 id="wam">四、延伸至世界动作模型（WAM）：Cosmos-Policy 3,000 局闭环颠覆直觉</h2>
+
+        <p>
+            将探针推向不含独立动作头的<strong>纯 3D 视频扩散世界动作模型——NVIDIA Cosmos-Policy（<code>Cosmos-Policy-LIBERO-Predict2-2B</code>）</strong>后，结果直接冲击了关于“世界模型为何有助于机器人控制”的默认假设。官方 LIBERO 模型将 9 帧视频潜序列（每帧 <code>14×14 = 196</code> 词元，共 <code>1,764</code> 词元）排列为：<code>0=blank · 1=curr_proprio · 2=curr_wrist · 3=curr_primary · 4=action · 5=future_proprio · 6=future_wrist · 7=future_primary · 8=value</code>。9 帧中共有 <strong>5 帧（55.6%）属于显式空白占位帧 0 或直接控制期不执行的未来世界／价值帧 5～8</strong>，80 检查点 28 层全量审计显示它们合计吸走了 <strong>48.08%</strong> 全序列注意力（动作帧查询占 <strong>30.54%</strong>）。
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cosmos-Policy WAM 闭环臂（200 局配对）</th>
+                        <th class="num-col">Spatial</th>
+                        <th class="num-col">Object</th>
+                        <th class="num-col">Goal</th>
+                        <th class="num-col">Long</th>
+                        <th class="num-col">总计 (200)</th>
+                        <th>关键配对差与精确 McNemar <em>p</em></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>cp_dense</code>（官方 9 帧原生基线）</td>
+                        <td class="num-col">98%</td>
+                        <td class="num-col">98%</td>
+                        <td class="num-col">100%</td>
+                        <td class="num-col">96%</td>
+                        <td class="num-col"><strong>98.0%</strong> (196)</td>
+                        <td>官方基线（与论文 ~98.5% 一致）</td>
+                    </tr>
+                    <tr>
+                        <td><strong><code>cp_blank_drop</code></strong>（删显式空白帧 0）</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0.0% (0)</td>
+                        <td><span class="neg">−98.0 pp</span>（0/196，<em>p</em> = 1.99×10<sup>−59</sup>）</td>
+                    </tr>
+                    <tr>
+                        <td><strong><code>cp_blank_shuffle_l2</code></strong>（层 2 跨任务换帧 0）</td>
+                        <td class="num-col">98%</td>
+                        <td class="num-col">98%</td>
+                        <td class="num-col">100%</td>
+                        <td class="num-col">96%</td>
+                        <td class="num-col pos">98.0% (196)</td>
+                        <td><span class="pos">+0.0 pp</span>（0/0 逐局全同，MAE <code>0.00047</code>）</td>
+                    </tr>
+                    <tr>
+                        <td><code>cp_blank_fold_r1_uncal</code> / <code>cal</code></td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0.0% (0)</td>
+                        <td>依赖 196 位置 2D-RoPE 空间锚平面</td>
+                    </tr>
+                    <tr>
+                        <td><code>cp_value_frame_mask</code>（仅屏蔽价值帧 8）</td>
+                        <td class="num-col">100%</td>
+                        <td class="num-col">98%</td>
+                        <td class="num-col">100%</td>
+                        <td class="num-col">96%</td>
+                        <td class="num-col pos">98.5% (197)</td>
+                        <td>+0.5 pp（3/2，<em>p</em> = 1.000）</td>
+                    </tr>
+                    <tr>
+                        <td><strong><code>cp_future_world_mask</code></strong>（屏蔽未来帧 5～7）</td>
+                        <td class="num-col neg">2%</td>
+                        <td class="num-col neg">42%</td>
+                        <td class="num-col neg">14%</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">14.5% (29)</td>
+                        <td><span class="neg">−83.5 pp</span>（0/167，<em>p</em> = 1.07×10<sup>−50</sup>）</td>
+                    </tr>
+                    <tr>
+                        <td><strong><code>cp_future_and_value_mask</code></strong>（屏蔽帧 5～8）</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">30%</td>
+                        <td class="num-col neg">2%</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">8.0% (16)</td>
+                        <td><span class="neg">−90.0 pp</span>（0/180，<em>p</em> = 1.31×10<sup>−54</sup>）</td>
+                    </tr>
+                    <tr>
+                        <td><strong><code>cp_future_world_shuffle_l2</code></strong>（层 2 换帧 5～7）</td>
+                        <td class="num-col">98%</td>
+                        <td class="num-col">98%</td>
+                        <td class="num-col">98%</td>
+                        <td class="num-col">100%</td>
+                        <td class="num-col pos">98.5% (197)</td>
+                        <td><span class="pos">+84.0 pp</span> vs <code>mask</code>（<em>p</em> = 2.29×10<sup>−49</sup>）</td>
+                    </tr>
+                    <tr>
+                        <td><code>cp_future_and_value_fold_r4</code> <code>uncal</code>→<strong><code>cal</code></strong></td>
+                        <td class="num-col">0→12%</td>
+                        <td class="num-col pos">32→82%</td>
+                        <td class="num-col pos">6→38%</td>
+                        <td class="num-col pos">0→32%</td>
+                        <td class="num-col pos">9.5→41.0%</td>
+                        <td>同 4 词元 <span class="pos">+31.5 pp</span>（68/5，<em>p</em> = 3.43×10<sup>−15</sup>）</td>
+                    </tr>
+                    <tr>
+                        <td><strong><code>cp_obs_shuffle_top25_sink</code></strong>（换当前视觉汇）</td>
+                        <td class="num-col neg">4%</td>
+                        <td class="num-col neg">2%</td>
+                        <td class="num-col neg">14%</td>
+                        <td class="num-col neg">30%</td>
+                        <td class="num-col neg">12.5% (25)</td>
+                        <td><span class="neg">−85.5 pp</span>（阳性对照，<em>p</em> = 2.91×10<sup>−50</sup>）</td>
+                    </tr>
+                    <tr>
+                        <td><code>cp_obs_keep25</code> <code>bare</code>→<code>uncal</code>→<strong><code>cal</code></strong></td>
+                        <td class="num-col">82/78/80%</td>
+                        <td class="num-col pos">92/96/100%</td>
+                        <td class="num-col">80/96/90%</td>
+                        <td class="num-col pos">62/66/78%</td>
+                        <td class="num-col pos">79→84→87.0%</td>
+                        <td>较裸剪枝 <span class="pos">+8.0 pp</span>（<em>p</em> = 0.0139）</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="callout warn">
+            <div class="callout-title">WAM 核心拆解：删 75% 真实相机仍有 79.0%，删空白帧或屏蔽未来帧却归零，但跨任务换掉它们竟零损耗！</div>
+            <p>
+                仅看“屏蔽未来世界帧 5～7 暴跌 −83.5 pp”，极易误判为“未来视频推演正在指导动作”；但把帧 5～7 在层 2 替换为<strong>完全不同任务的未来帧</strong>（<code>cp_future_world_shuffle_l2</code>），闭环竟毫无损耗地维持 <strong>98.5%（197/200）</strong>——而对<em>当前</em>观测视觉汇施加完全相同的层 2 替换（<code>cp_obs_shuffle_top25_sink</code>）立刻暴跌至 <strong>12.5%</strong>。双控铁证说明：在深层 3D 视频 DiT 中，显式 <code>blank</code> 帧 0 是任务无关的 196 位置 2D-RoPE 空间锚平面，而未来世界帧 5～7 绝大部分承重作用来自<strong>任务无关的概率压舱与结构寄存器</strong>，因此仅用 4 个 <code>+log(196)</code> 校准寄存器即可在 196 倍压缩下直接拉回 <strong>+31.5 pp</strong>。
+            </p>
+        </div>
+
+        <h2 id="takeaways">五、给 VLA 与 WAM 研究者及工程实践者的六条直接启示</h2>
 
         <div class="takeaways">
             <div class="takeaway-card">
                 <span class="takeaway-num">启示 01</span>
                 <h4>视觉词元剪枝绝不要“裸删”，并认清 <code>+log(m)</code> 的生效边界</h4>
-                <p>在双向视觉前缀（PaliGemma / 双向 Llama-2 / SmolVLM2）或大面积黑边／未屏蔽空相机（含 RDT-1B 与 GR00T 离线黑边）上，将丢弃词元聚合成少量寄存器并双向加 <code>+log(m)</code>，零训练即可在 5 大闭环底座上一致收获 +6.5～+29.0 pp 增益；在因果 Qwen3-VL 0% 黑边底座上，防护重心则转向不可错配的动态视觉汇。</p>
+                <p>在双向视觉前缀（PaliGemma / 双向 Llama-2 / SmolVLM2）、纯 2D/3D 扩散 DiT（RDT-1B / Cosmos-Policy）或大面积黑边／空相机上，聚合丢弃词元并加 <code>+log(m)</code>，零训练即可在 6 大闭环底座上一致收获 +6.5～+31.5 pp 增益；在因果 Qwen3-VL 0% 黑边底座上，防护重心则转向不可错配的动态视觉汇。</p>
             </div>
             <div class="takeaway-card">
                 <span class="takeaway-num">启示 02</span>
@@ -1127,10 +1289,15 @@
                 <h4>切勿为加速而随意截断双向 DiT 的“未执行”动作块尾部</h4>
                 <p>因果动作专家（SmolVLA）可无损截断未来尾部步，但在双向自注意 DiT（GR00T N1.5 / N1.6 / N1.7）中，看似算完即弃的尾部时间步反向塑造前序执行动作，屏蔽尾部会直接造成 −14.0 pp 闭环掉点（Object −26 pp、Long −22 pp）。</p>
             </div>
-            <div class="takeaway-card wide">
+            <div class="takeaway-card">
                 <span class="takeaway-num">启示 05</span>
+                <h4>评估 WAM 必须用“屏蔽 vs 跨任务替换”拆解未来想象帧</h4>
+                <p>Cosmos-Policy 证明，屏蔽未来帧暴跌 −83.5 pp 并不等价于“未来推演内容指导控制”——跨任务替换仍达 98.5%。显式 <code>blank</code>（2D-RoPE 锚）与未执行未来帧多充当结构寄存器，为 WAM 推理加速指明了静态锚缓存与校准寄存器替代的新路径。</p>
+            </div>
+            <div class="takeaway-card">
+                <span class="takeaway-num">启示 06</span>
                 <h4>离线同状态误差会说谎，因果拆解与配对闭环缺一不可</h4>
-                <p>最初 Motus 的离线面板曾给出“加黑边变差”的误导性信号，预训练基座与微调闭环在补零敏感度上也存在显著分化；只有把 <code>drop</code>、<code>shuffle</code>、<code>uncal</code>、<code>cal_both</code> 与阴性对照放进同初始状态哈希的严格配对闭环，跨底座的真实力学规律才会完整浮现。</p>
+                <p>最初 Motus 的离线面板曾给出“加黑边变差”的误导性信号，预训练基座与微调闭环在补零敏感度上也存在显著分化；只有把 <code>drop</code>、<code>shuffle</code>、<code>uncal</code>、<code>cal</code> 与阴性／阳性对照放进严格配对闭环，跨底座的真实力学规律才会完整浮现。</p>
             </div>
         </div>
     </main>
