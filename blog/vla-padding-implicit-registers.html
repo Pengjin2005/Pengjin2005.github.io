@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>别急着删掉那块纯黑填充：VLA 模型中隐式寄存器的发现、因果拆解与六底座实证</title>
-    <meta name="description" content="从一块纯黑 letterbox 填充引发的反常出发，横跨 6 个独立 VLA 架构家族、62 个闭环实验臂、12,400 局配对闭环与 2×40 场景离线审计，揭示图像黑边、空相机占位槽与高维动作补零的隐式寄存器机制与零训练 +log(m) 重标定解法。">
+    <title>别急着删掉那块纯黑填充：VLA 模型中隐式寄存器的发现、因果拆解与七底座实证</title>
+    <meta name="description" content="从一块纯黑 letterbox 填充引发的反常出发，横跨 7 个独立 VLA 架构家族（含 NVIDIA Isaac GR00T N1.5/N1.6/N1.7）、75 个闭环实验臂、15,000 局配对闭环与 5×40 场景离线审计，揭示图像黑边、空相机、动作空间补零与双向 DiT 动作块尾部的隐式寄存器机制及零训练 +log(m) 重标定解法。">
     <style>
         :root {
             --bg: #fcfbf9;
@@ -410,6 +410,10 @@
             line-height: 1.65;
         }
 
+        .takeaway-card.wide {
+            grid-column: 1 / -1;
+        }
+
         /* Footer */
         footer {
             max-width: 860px;
@@ -456,7 +460,7 @@
             <nav class="toc-nav" aria-label="文章目录">
                 <a href="#intuition">一、直觉与反常</a>
                 <a href="#design">二、实验设计</a>
-                <a href="#results">三、六底座实证结果</a>
+                <a href="#results">三、七底座实证结果</a>
                 <a href="#takeaways">四、工程启示</a>
             </nav>
         </div>
@@ -464,32 +468,32 @@
 
     <section class="hero">
         <span class="eyebrow">VLA Mechanistic Interpretability &amp; Efficiency · 2026-12-24</span>
-        <h1>别急着删掉那块纯黑填充：VLA 模型中隐式寄存器的发现、因果拆解与六底座实证</h1>
+        <h1>别急着删掉那块纯黑填充：VLA 模型中隐式寄存器的发现、因果拆解与七底座实证</h1>
         <p class="hero-lead">
-            在给视觉—语言—动作 (VLA) 模型做推理加速时，全社区都默认 letterbox 纯黑边、空相机占位槽和高维动作补零维是“零信息废料”。但在跨 <strong>6 个独立 VLA 底座家族、12,400 局封存配对闭环</strong>的因果实验中，仅删去这 25% 纯黑边就让闭环成功率暴跌 18.0～36.5 个百分点——而只需几行代码、零参数微调的 <code>+log(m)</code> 键对数质量重标定，即可在全部 5 个闭环底座上稳定挽回性能。
+            在给视觉—语言—动作 (VLA) 模型做推理加速时，全社区都默认 letterbox 纯黑边、空相机占位槽、高维动作补零维，乃至双向 DiT 里永远不执行的动作块尾部都是“无用废料”。但在跨 <strong>7 个独立 VLA 底座家族（含 NVIDIA Isaac GR00T N1.5 / N1.6 / N1.7）、15,000 局封存配对闭环</strong>的因果实验中，删去 25% 纯黑边令成功率暴跌 18.0～36.5 个百分点，屏蔽双向 DiT 动作块尾部令 GR00T-N1.7 骤降 14.0 个百分点——而只需几行代码、零参数微调的 <code>+log(m)</code> 键对数质量重标定，即可在全部 5 个双向／黑边闭环底座上稳定挽回性能，并由因果 Qwen3-VL 划清其生效边界。
         </p>
         <div class="meta-row">
             <span>作者：Pengjin2005 (JynP)</span>
             <span>日期：2026 年 12 月 24 日</span>
-            <span>涵盖底座：Motus π<sub>0.5</sub> · FlashVLA π<sub>0.5</sub> · OpenPI π<sub>0.5</sub> · OpenVLA-OFT 7.5B · SmolVLA 0.45B · RDT-1B</span>
+            <span>涵盖底座：Motus π<sub>0.5</sub> · FlashVLA π<sub>0.5</sub> · OpenPI π<sub>0.5</sub> · OpenVLA-OFT 7.5B · SmolVLA 0.45B · RDT-1B · NVIDIA GR00T N1.5/N1.6/N1.7</span>
         </div>
 
         <div class="stat-strip">
             <div class="stat-card">
-                <div class="stat-value">6 大家族</div>
-                <div class="stat-label">PaliGemma / Llama-2 / SmolLM2 / 纯 DiT</div>
+                <div class="stat-value">7 大家族</div>
+                <div class="stat-label">PaliGemma / Llama-2 / SmolLM2 / Qwen3-VL / DiT</div>
             </div>
             <div class="stat-card">
-                <div class="stat-value">12,400 局</div>
-                <div class="stat-label">62 臂严格同源配对闭环评测</div>
+                <div class="stat-value">15,000 局</div>
+                <div class="stat-label">75 臂严格同源配对闭环 + 5×40 离线审计</div>
             </div>
             <div class="stat-card">
-                <div class="stat-value">5 / 5 闭环</div>
-                <div class="stat-label">零训练 +log(m) 标定全部显著有效</div>
+                <div class="stat-value">5 / 5 双向</div>
+                <div class="stat-label">零训练 +log(m) 标定全胜 &amp; 边界清晰</div>
             </div>
             <div class="stat-card">
-                <div class="stat-value">84.4% 压缩</div>
-                <div class="stat-label">OpenVLA-OFT 7B 零训练统计无损 (96.5%)</div>
+                <div class="stat-value">−14.0 pp</div>
+                <div class="stat-label">GR00T-N1.7 双向 DiT 尾部寄存器因果实证</div>
             </div>
         </div>
     </section>
@@ -527,72 +531,87 @@
                 <strong>Softmax 守恒逼出“注意力泄洪口”，全局 ViT 又把它写成“动态寄存器”</strong>：自注意力与交叉注意力的权重之和必须恒为 1。纯文本自回归大语言模型通常借助句首 BOS 词元充当注意力汇（attention sink）；但在 VLA 中，视觉前缀普遍采用<strong>双向注意力</strong>（如 PaliGemma 视觉前缀、OpenVLA-OFT 官方 SDPA 路径），BOS 失去因果特权，模型不得不在视觉词元中自发开辟替代汇点。与此同时，视觉编码器（如 SigLIP）自身具有全局自注意力，纯黑边 patch 经过编码后不再是静态常数，而是吸收全图摘要，既充当<strong>概率压舱质量（ballast mass）</strong>，又携带<strong>场景调制的动态寄存器信息（dynamic register）</strong>，且受背景随机化干扰远低于真实背景。
             </li>
             <li>
-                <strong>从视觉黑边推广到广义填充</strong>：如果 softmax 分母与未屏蔽线性投影会征用图像黑边，那么 VLA 流水线里另外两类无处不在的“零信息填充”也难逃同一命运——即<strong>多相机接口中的空相机占位槽（empty-camera padding）</strong>，以及<strong>多构型大模型统一动作／状态空间里 78%～94% 的补零维</strong>。
+                <strong>从视觉黑边推广到四类广义冗余通道</strong>：如果 softmax 分母与未屏蔽线性投影会征用图像黑边，那么 VLA 流水线里另外三类无处不在的“看似无用”通道也难逃同一命运——即<strong>多相机接口中的空相机占位槽（empty-camera padding）</strong>、<strong>多构型大模型统一动作／状态空间里 78%～95% 的补零维</strong>，以及<strong>双向 DiT 动作块里永远不会被执行的尾部未来时间步</strong>（如 GR00T-N1.7 预测 40 步却仅执行前 8 步）。
             </li>
         </ol>
 
         <figure>
-            <svg viewBox="0 0 820 270" role="img" aria-label="广义零信息填充在 VLA 模型中演化为隐式寄存器与零训练修复机制示意图">
+            <svg viewBox="0 0 820 338" role="img" aria-label="四类广义冗余填充通道在 VLA 模型中演化为隐式寄存器与零训练修复机制示意图">
                 <defs>
                     <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
                         <path d="M 0 1 L 10 5 L 0 9 z" fill="#4b5a78"/>
                     </marker>
                 </defs>
-                <!-- Left column: inputs -->
-                <rect x="14" y="18" width="185" height="62" rx="10" fill="#e9effc" stroke="#203c7f" stroke-width="1.5"/>
-                <text x="106" y="44" text-anchor="middle" font-size="13.5" font-weight="700" fill="#203c7f">图像 Letterbox 填充</text>
-                <text x="106" y="64" text-anchor="middle" font-size="11.5" fill="#475569">25%～44% 纯黑 / 纯灰边</text>
+                <!-- Left column: 4 inputs -->
+                <rect x="14" y="16" width="185" height="60" rx="10" fill="#e9effc" stroke="#203c7f" stroke-width="1.5"/>
+                <text x="106" y="41" text-anchor="middle" font-size="13.5" font-weight="700" fill="#203c7f">图像 Letterbox 填充</text>
+                <text x="106" y="61" text-anchor="middle" font-size="11.2" fill="#475569">25%～44% 纯黑 / 纯灰边</text>
 
-                <rect x="14" y="102" width="185" height="62" rx="10" fill="#fdf0ed" stroke="#b5452d" stroke-width="1.5"/>
-                <text x="106" y="128" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b5452d">空相机占位槽</text>
-                <text x="106" y="148" text-anchor="middle" font-size="11.5" fill="#475569">mask=True / img_mask=None</text>
+                <rect x="14" y="96" width="185" height="60" rx="10" fill="#fdf0ed" stroke="#b5452d" stroke-width="1.5"/>
+                <text x="106" y="121" text-anchor="middle" font-size="13.5" font-weight="700" fill="#b5452d">空相机占位槽</text>
+                <text x="106" y="141" text-anchor="middle" font-size="11.2" fill="#475569">mask=True / img_mask=None</text>
 
-                <rect x="14" y="186" width="185" height="62" rx="10" fill="#f3f0fa" stroke="#5b3fa2" stroke-width="1.5"/>
-                <text x="106" y="212" text-anchor="middle" font-size="13.5" font-weight="700" fill="#5b3fa2">高维动作／状态补零</text>
-                <text x="106" y="232" text-anchor="middle" font-size="11.5" fill="#475569">32～128 维（补零 78%～94%）</text>
+                <rect x="14" y="176" width="185" height="60" rx="10" fill="#f3f0fa" stroke="#5b3fa2" stroke-width="1.5"/>
+                <text x="106" y="201" text-anchor="middle" font-size="13.5" font-weight="700" fill="#5b3fa2">高维动作／状态补零</text>
+                <text x="106" y="221" text-anchor="middle" font-size="11.2" fill="#475569">32～132 维（补零 78%～95%）</text>
 
-                <!-- Middle column: mechanisms -->
-                <rect x="262" y="14" width="256" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
-                <text x="390" y="33" text-anchor="middle" font-size="12.5" font-weight="650" fill="#1b2230">机制 A：Softmax 概率压舱质量</text>
-                <text x="390" y="49" text-anchor="middle" font-size="11" fill="#64748b">FlashVLA / SmolVLA / RDT 灰边主导</text>
+                <rect x="14" y="256" width="185" height="62" rx="10" fill="#fef7e6" stroke="#b4690e" stroke-width="1.5"/>
+                <text x="106" y="282" text-anchor="middle" font-size="13.5" font-weight="700" fill="#9a5607">动作块未执行尾部</text>
+                <text x="106" y="302" text-anchor="middle" font-size="11.2" fill="#475569">双向 DiT 未来步（如 8..39）</text>
 
-                <rect x="262" y="68" width="256" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
-                <text x="390" y="87" text-anchor="middle" font-size="12.5" font-weight="650" fill="#1b2230">机制 B：ViT 写入的动态寄存器</text>
-                <text x="390" y="103" text-anchor="middle" font-size="11" fill="#64748b">Motus / OpenPI &amp; OpenVLA-OFT 视觉汇</text>
+                <!-- Middle column: 5 mechanisms -->
+                <rect x="256" y="12" width="268" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+                <text x="390" y="31" text-anchor="middle" font-size="12.2" font-weight="650" fill="#1b2230">机制 A：Softmax 概率压舱质量</text>
+                <text x="390" y="47" text-anchor="middle" font-size="10.8" fill="#64748b">FlashVLA / SmolVLA / RDT &amp; GR00T 离线黑边</text>
 
-                <rect x="262" y="122" width="256" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
-                <text x="390" y="141" text-anchor="middle" font-size="12.5" font-weight="650" fill="#1b2230">机制 C：低值范数空槽 Sink 池</text>
-                <text x="390" y="157" text-anchor="middle" font-size="11" fill="#64748b">SmolVLA 69%→0.5% · RDT 吸走 31%～52%</text>
+                <rect x="256" y="64" width="268" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+                <text x="390" y="83" text-anchor="middle" font-size="12.2" font-weight="650" fill="#1b2230">机制 B：ViT / VLM 动态场景寄存器</text>
+                <text x="390" y="99" text-anchor="middle" font-size="10.8" fill="#64748b">Motus / OpenPI / OpenVLA-OFT / Qwen3-VL 汇</text>
 
-                <rect x="262" y="182" width="256" height="68" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
-                <text x="390" y="203" text-anchor="middle" font-size="12.5" font-weight="650" fill="#1b2230">机制 D：补零维两类耦合分化</text>
-                <text x="390" y="221" text-anchor="middle" font-size="11" fill="#64748b">SmolVLA：无遮蔽开放通道（钳零无损、噪入暴跌）</text>
-                <text x="390" y="238" text-anchor="middle" font-size="11" fill="#64748b">RDT-1B：28 层 DiT 活跃去噪草稿本（钳零即漂移）</text>
+                <rect x="256" y="116" width="268" height="44" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+                <text x="390" y="135" text-anchor="middle" font-size="12.2" font-weight="650" fill="#1b2230">机制 C：低值范数空槽 Sink 池</text>
+                <text x="390" y="151" text-anchor="middle" font-size="10.8" fill="#64748b">SmolVLA 69%→0.5% · RDT 吸走 31%～52%</text>
 
-                <!-- Right column: fix -->
-                <rect x="580" y="42" width="226" height="106" rx="12" fill="#eaf6f1" stroke="#1f6f54" stroke-width="1.8"/>
-                <text x="693" y="72" text-anchor="middle" font-size="14" font-weight="700" fill="#1f6f54">零训练重标定修复</text>
-                <text x="693" y="96" text-anchor="middle" font-size="12" fill="#1b2230">m 个词元均值折叠为 r 个寄存器</text>
-                <text x="693" y="116" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f6f54">键 logit 双向叠加 +log(m)</text>
-                <text x="693" y="136" text-anchor="middle" font-size="11" fill="#475569">5 闭环底座 + RDT-1B 全部显著生效</text>
+                <rect x="256" y="168" width="268" height="76" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+                <text x="390" y="187" text-anchor="middle" font-size="12.2" font-weight="650" fill="#1b2230">机制 D：补零维三态架构光谱</text>
+                <text x="390" y="204" text-anchor="middle" font-size="10.6" fill="#64748b">RDT-1B / GR00T-3B：AdaNorm 活跃草稿本</text>
+                <text x="390" y="220" text-anchor="middle" font-size="10.6" fill="#64748b">SmolVLA：开放通道 · GR00T-LIBERO：专属 MLP 隔离</text>
+                <text x="390" y="236" text-anchor="middle" font-size="10.4" fill="#64748b">（动作头参数共享方式直接决定耦合强弱）</text>
 
-                <rect x="580" y="176" width="226" height="74" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
-                <text x="693" y="201" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">工程边界防护</text>
-                <text x="693" y="221" text-anchor="middle" font-size="11.2" fill="#475569">严守多相机 attention_mask</text>
-                <text x="693" y="238" text-anchor="middle" font-size="11.2" fill="#475569">输入／去噪显式核查补零维</text>
+                <rect x="256" y="254" width="268" height="66" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+                <text x="390" y="274" text-anchor="middle" font-size="12.2" font-weight="650" fill="#1b2230">机制 E：双向 DiT 时间尾部寄存器</text>
+                <text x="390" y="292" text-anchor="middle" font-size="10.6" fill="#64748b">因果 SmolVLA 截断无损（+0.5 pp, p=1.0）</text>
+                <text x="390" y="309" text-anchor="middle" font-size="10.6" fill="#b5452d" font-weight="600">双向 32L DiT GR00T-N1.7 屏蔽暴跌 −14.0 pp</text>
+
+                <!-- Right column: fixes -->
+                <rect x="580" y="34" width="226" height="120" rx="12" fill="#eaf6f1" stroke="#1f6f54" stroke-width="1.8"/>
+                <text x="693" y="63" text-anchor="middle" font-size="14" font-weight="700" fill="#1f6f54">零训练重标定修复</text>
+                <text x="693" y="87" text-anchor="middle" font-size="11.8" fill="#1b2230">m 个词元均值折叠为 r 个寄存器</text>
+                <text x="693" y="107" text-anchor="middle" font-size="12.5" font-weight="700" fill="#1f6f54">键 logit 双向叠加 +log(m)</text>
+                <text x="693" y="128" text-anchor="middle" font-size="10.8" fill="#475569">5 双向闭环 + RDT/GR00T 离线全胜</text>
+                <text x="693" y="144" text-anchor="middle" font-size="10.4" fill="#64748b">边界：因果 Qwen3-VL 0% 黑边已近上限</text>
+
+                <rect x="580" y="180" width="226" height="126" rx="12" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.4"/>
+                <text x="693" y="206" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">架构与工程边界防护</text>
+                <text x="693" y="228" text-anchor="middle" font-size="11" fill="#475569">严守多相机 attention_mask</text>
+                <text x="693" y="248" text-anchor="middle" font-size="11" fill="#475569">具身专属 MLP 解耦补零维</text>
+                <text x="693" y="268" text-anchor="middle" font-size="11" fill="#475569">勿随意截断双向 DiT 动作尾部</text>
+                <text x="693" y="288" text-anchor="middle" font-size="11" fill="#475569">保护 Qwen3-VL 动态视觉汇</text>
 
                 <!-- Arrows -->
-                <line x1="199" y1="42" x2="258" y2="36" stroke="#4b5a78" stroke-width="1.6" marker-end="url(#arrow)"/>
-                <line x1="199" y1="56" x2="258" y2="86" stroke="#4b5a78" stroke-width="1.6" marker-end="url(#arrow)"/>
-                <line x1="199" y1="133" x2="258" y2="142" stroke="#4b5a78" stroke-width="1.6" marker-end="url(#arrow)"/>
-                <line x1="199" y1="217" x2="258" y2="217" stroke="#4b5a78" stroke-width="1.6" marker-end="url(#arrow)"/>
+                <line x1="199" y1="38" x2="252" y2="34" stroke="#4b5a78" stroke-width="1.6" marker-end="url(#arrow)"/>
+                <line x1="199" y1="54" x2="252" y2="82" stroke="#4b5a78" stroke-width="1.6" marker-end="url(#arrow)"/>
+                <line x1="199" y1="126" x2="252" y2="136" stroke="#4b5a78" stroke-width="1.6" marker-end="url(#arrow)"/>
+                <line x1="199" y1="206" x2="252" y2="206" stroke="#4b5a78" stroke-width="1.6" marker-end="url(#arrow)"/>
+                <line x1="199" y1="287" x2="252" y2="287" stroke="#4b5a78" stroke-width="1.6" marker-end="url(#arrow)"/>
 
-                <line x1="518" y1="36" x2="576" y2="75" stroke="#1f6f54" stroke-width="1.6" marker-end="url(#arrow)"/>
-                <line x1="518" y1="90" x2="576" y2="95" stroke="#1f6f54" stroke-width="1.6" marker-end="url(#arrow)"/>
-                <line x1="518" y1="144" x2="576" y2="118" stroke="#1f6f54" stroke-width="1.6" marker-end="url(#arrow)"/>
-                <line x1="518" y1="216" x2="576" y2="213" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+                <line x1="524" y1="34" x2="576" y2="74" stroke="#1f6f54" stroke-width="1.6" marker-end="url(#arrow)"/>
+                <line x1="524" y1="86" x2="576" y2="94" stroke="#1f6f54" stroke-width="1.6" marker-end="url(#arrow)"/>
+                <line x1="524" y1="138" x2="576" y2="116" stroke="#1f6f54" stroke-width="1.6" marker-end="url(#arrow)"/>
+                <line x1="524" y1="206" x2="576" y2="226" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
+                <line x1="524" y1="287" x2="576" y2="266" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)"/>
             </svg>
-            <figcaption>图 1：三类广义“零信息填充”在 VLA 架构中的隐式寄存器机制分类，以及零训练 <code>+log(m)</code> 键对数质量重标定修复路径。</figcaption>
+            <figcaption>图 1：四类广义冗余／填充通道在 VLA 架构中的隐式寄存器机制分类，以及零训练 <code>+log(m)</code> 重标定与架构边界防护路径。</figcaption>
         </figure>
 
         <h2 id="design">二、实验设计：如何把相关性故事锤成因果铁证</h2>
@@ -644,9 +663,9 @@
             实验在各底座上均安排严格同词元数的四级对照：<code>裸删 (drop)</code> → <code>均值折叠无标定 (uncal)</code> → <code>均值折叠 + ln(m) 双向标定 (cal_both)</code> → <code>广播回全部原始 RoPE 位置 (broadcast_native_pos)</code>。最后一项用于精准剥离“位置编码数量”与“softmax 质量权重”的贡献。
         </p>
 
-        <h3>4. 六底座跨架构矩阵与三项阴性对照</h3>
+        <h3>4. 七底座跨架构矩阵与三项阴性对照</h3>
         <p>
-            实验覆盖 4 类完全独立的模型架构与 2 套主流仿真基准，所有权重均逐字节核对官方源 SHA-256，所有闭环实验强制逐局匹配相同初始状态哈希（零错配），统计检验统一采用精确双侧 McNemar 与 10,000 次分层自助 95% 置信区间；同时纳入三项阴性对照（0% 黑边底座的几何边沿、正确屏蔽的空相机、因果行动专家的块尾部截断）防止“动任何东西都掉点”的假阳性。
+            实验覆盖 5 类完全独立的模型架构与 2 套主流仿真基准，所有权重均逐字节核对官方 LFS SHA-256，所有闭环实验强制逐局匹配相同初始状态哈希（零错配），统计检验统一采用精确双侧 McNemar 与 10,000 次分层自助 95% 置信区间；同时纳入三项阴性对照（0% 黑边底座的几何边沿、正确屏蔽的空相机、因果行动专家的块尾部截断）防止“动任何东西都掉点”的假阳性。
         </p>
 
         <div class="table-wrap">
@@ -655,7 +674,7 @@
                     <tr>
                         <th>底座家族</th>
                         <th>视觉 + 主干架构</th>
-                        <th>原生填充形态</th>
+                        <th>原生填充与冗余形态</th>
                         <th>评测规模</th>
                     </tr>
                 </thead>
@@ -686,7 +705,7 @@
                     </tr>
                     <tr>
                         <td><strong>SmolVLA 0.45B</strong></td>
-                        <td>SigLIP + <strong>SmolLM2-500M</strong> + Flow</td>
+                        <td>SigLIP + <strong>SmolLM2-500M</strong> + 因果 Flow</td>
                         <td>25%～44% 顶部黑边 + 空相机 + 78% 动作补零</td>
                         <td>Base 40 帧 + LIBERO 80 点 + <strong>13 臂 2,600 局</strong>闭环</td>
                     </tr>
@@ -696,11 +715,17 @@
                         <td>33%～67% 未屏蔽空相机 + 灰边 + 89%～94% 动作补零</td>
                         <td>20 对 Clean/Rand = <strong>40 场景</strong> 28 层 DiT 正式审计</td>
                     </tr>
+                    <tr>
+                        <td><strong>NVIDIA GR00T<br>N1.5 / N1.6 / N1.7</strong></td>
+                        <td>Eagle2 / <strong>因果 Qwen3-VL (Cosmos-Reason2-2B)</strong> + <strong>双向 16/32L DiT</strong></td>
+                        <td>56%～95% 动作补零（32/128/132 维）+ 双向动作块尾部 + 空相机／模拟黑边</td>
+                        <td>三代基座各 <strong>40 场景</strong> + N1.7-LIBERO 80 点 + <strong>13 臂 2,600 局</strong>闭环</td>
+                    </tr>
                 </tbody>
             </table>
         </div>
 
-        <h2 id="results">三、实验结果：12,400 局闭环与六大底座交出的答卷</h2>
+        <h2 id="results">三、实验结果：15,000 局闭环与七大底座交出的答卷</h2>
 
         <h3>1. 破解最初的“FlashVLA vs Motus 符号反转”之谜</h3>
 
@@ -938,10 +963,17 @@
             </p>
         </div>
 
-        <h3>4. 超越黑边：空相机占位槽与高维动作空间补零的惊人真相</h3>
+        <div class="callout">
+            <div class="callout-title">精确边界条件：<code>+log(m)</code> 何时爆发、何时触顶？（NVIDIA GR00T 对照）</div>
+            <p>
+                在三代官方预训练基座 <strong>GR00T-N1.5 / N1.6 / N1.7-3B</strong> 的 40 场景离线探测中，<code>+log(m)</code> 依然全线压倒未标定折叠：N1.5 单寄存器折叠 top-25% 视觉汇 <strong>40/40（双臂 −32.1%，<em>p</em> = 1.82×10<sup>−12</sup>）</strong>、N1.6 4 寄存器折叠 <strong>40/40（−26.6%）</strong>、N1.7-3B 在 4:3 与 16:9 letterbox 黑边均 <strong>38/40 胜出（16:9 降误 −42.2%，<em>p</em> = 1.49×10<sup>−9</sup>）</strong>。然而在 <strong>0% 黑边、自带原生文本 BOS 汇的因果 Qwen3-VL（<code>Cosmos-Reason2-2B</code>）+ 独立 8 层图像交叉注意的 <code>GR00T-N1.7-LIBERO</code> 闭环</strong>中，75% 裸剪枝（<code>g17_keep25_bare</code>）已守住 <strong>90.0%（180/200）</strong>，故 <code>cal</code> 仅小幅升至 <strong>90.5%</strong>（Long 70%→78%，整体 +0.5 pp，<em>p</em> = 1.000）。这精确证明：<strong><code>+log(m)</code> 专治双向视觉前缀、缺 BOS 或大面积黑边／空相机导致的压舱坍塌</strong>；而在因果 Qwen3-VL 底座上，隐式寄存器危机转移到了下文揭示的两个新维度。
+            </p>
+        </div>
+
+        <h3>4. 超越黑边：空相机、高维动作补零三态光谱与双向 DiT 尾部寄存器</h3>
 
         <p>
-            在独立小参数家族 <strong>SmolVLA 0.45B</strong>（<code>SigLIP + SmolLM2-500M</code>）与不含 VLM 的纯 28 层扩散模型 <strong>RDT-1B 1.2B</strong> 上，我们将探测视角进一步拓宽到空相机占位槽与统一动作／状态空间补零，得到了两组超出预期的结果。
+            在独立小参数家族 <strong>SmolVLA 0.45B</strong>（<code>SigLIP + SmolLM2-500M</code>）、不含 VLM 的纯 28 层扩散模型 <strong>RDT-1B 1.2B</strong> 以及三代 <strong>NVIDIA Isaac GR00T（N1.5 / N1.6 / N1.7）</strong> 上，我们将探测视角拓宽到空相机占位槽、统一动作／状态补零与动作块时间尾部，拼出了 VLA 隐式寄存器的完整版图。
         </p>
 
         <h4>（1）空相机占位槽：一面掩码之隔，从 69.0% 归零到 0.5%</h4>
@@ -950,16 +982,19 @@
                 <strong>SmolVLA-LIBERO 200 局闭环</strong>：在原有 2 路相机后挂载第 3 路全黑空相机。正确传入 <code>mask=False</code>（<code>smol_empty_cam_masked</code>）时，注意力泄漏严格为 <strong>0.00%</strong>，闭环成功率 <strong>69.0%（138/200）</strong>，与 <code>smol_dense</code>（70.0%，140/200）持平（<em>p</em> = 0.824）。一旦漏传掩码（<code>smol_empty_cam_unmasked</code>），这 64 个全黑词元立刻劫走 <strong>25.44% VLM 与 25.26% Expert 注意力</strong>，闭环成功率雪崩至 <strong>0.5%（1/200，−69.5 pp，0 救回／139 退步，<em>p</em> = 2.87×10<sup>−42</sup>）</strong>。此外在 <code>smolvla_base</code> 40 帧探测中，4:3 与 16:9 顶部纯黑边分别吸引 SmolLM2 16 层 <strong>15.05%</strong>（L15 22.3%）与 <strong>21.87%</strong>（L15 30.5%）原始注意，且 <code>shuffle_pad</code> 在 33/40 与 36/40 帧显著优于 <code>drop_pad</code>。
             </li>
             <li>
+                <strong>GR00T-N1.7-LIBERO 与 N1.7-3B</strong>：<code>g17_empty_cam_masked</code> 严格保持 <strong>0.00% 泄漏</strong>、200 局闭环与 <code>g17_dense</code>（<strong>96.0%，192/200</strong>）逐局全同（<code>0/0</code> 差异）；取消掩码（<code>g17_empty_cam_unmasked</code>）后空相机吸收高达 <strong>27.7% 峰值交叉注意</strong>，闭环滑落至 <strong>92.0%（−4.0 pp，<em>p</em> = 0.134，Long 96%→86%）</strong>，在 <code>GR00T-N1.7-3B</code> 40 场景离线中更将动作偏移放大 <strong>10 倍</strong>（<code>0.0178 → 0.1782</code>）。
+            </li>
+            <li>
                 <strong>RDT-1B 纯 28 层 DiT（上游默认 <code>img_mask=None</code>）</strong>：上游 <code>models/rdt_runner.py:152</code> 向全部 14 层视觉交叉注意传入 <code>img_mask=None</code>，缺失相机以常量灰图填满（每路 1,458 词元）。40 场景正式审计证实：1 路空相机（33.3% 词元）吸收 <strong>30.61% 原始交叉注意力</strong>，但值范数加权注意力仅 <strong>9.75%</strong>（3.1 倍落差）；2 路空相机（66.7% 词元）吸收 <strong>52.02% 原始注意力</strong>，值范数加权仅 <strong>20.68%</strong>，且 Clean→Randomized 分布偏移下特征漂移严格为 <strong>0.00</strong>。若事后屏蔽空相机（<code>empty_mask_out</code>），动作 RMSE 暴增至 <strong>0.3628（2cam）／0.4264（1cam）</strong>；单寄存器折叠不加标定几乎无效（<code>0.4261</code>），叠加 <strong><code>+log(729)</code></strong> 后误差立降 <strong>19.8%</strong> 至 <strong>0.3416</strong>（4:3/1cam <strong>39/40 场景胜出</strong>，<em>p</em> = 7.46×10<sup>−11</sup>；16:9/1cam <strong>38/40 胜出</strong>，<em>p</em> = 1.49×10<sup>−9</sup>）。
             </li>
         </ul>
 
-        <h4>（2）高维动作／状态空间补零：两类架构截然不同的耦合机制</h4>
+        <h4>（2）高维动作／状态空间补零：三态架构光谱</h4>
         <div class="table-wrap">
             <table>
                 <thead>
                     <tr>
-                        <th>模型与空间配置</th>
+                        <th>架构形态与模型</th>
                         <th>补零维初始归零 / 每步钳零</th>
                         <th>补零维注入噪声</th>
                         <th>机制定性</th>
@@ -967,47 +1002,135 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td><strong>SmolVLA-LIBERO</strong><br>32 维（7-DoF 补零 78.1%）</td>
-                        <td>闭环 <span class="pos">70.0% / 73.5%</span><br>（vs Dense 70.0%，完全无损）</td>
-                        <td>动作扰动 <span class="neg">26.0% (−44.0 pp)</span><br>状态扰动 <span class="neg">11.0% (−59.0 pp)</span></td>
-                        <td><strong>无遮蔽开放线性通道</strong>：不需要非零草稿值，但输入投影未屏蔽，任何噪声均灾难性泄漏</td>
+                        <td><strong>活跃去噪草稿本</strong><br>RDT-1B（128 维）&amp; 预训练 GR00T-N1.7-3B（132 维）</td>
+                        <td>RDT 单臂 <span class="neg"><code>0.555 / 0.337</code> (max 1.43)</span><br>GR00T-3B 单臂 <span class="neg"><code>0.299 / 0.803</code></span>（2.7×）</td>
+                        <td>GR00T-3B 动作 <span class="neg"><code>1.577 / 3.053</code></span><br>状态 <span class="neg"><code>0.609 / 1.909</code></span></td>
+                        <td>共享骨干全宽去噪；直接验证 NVIDIA 上游 <code>dit.py:355</code> 注释——AdaNorm/FFN 每步重激活补零维</td>
                     </tr>
                     <tr>
-                        <td><strong>RDT-1B（28L 纯 DiT）</strong><br>128 维（双臂 89.1% / 单臂 93.75%）</td>
-                        <td>双臂 RMSE <code>0.079 / 0.077</code><br>单臂 RMSE <span class="neg"><code>0.555 / 0.337</code> (max 1.43)</span></td>
-                        <td>双臂 <code>0.076 / 0.125</code><br>单臂 <code>0.318 / 0.242</code></td>
-                        <td><strong>活跃去噪草稿本</strong>：114～120 个“最终会被 mask 丢弃”的维度在 28 层全宽去噪中与真实关节深度耦合</td>
+                        <td><strong>无遮蔽开放线性通道</strong><br>SmolVLA-LIBERO（32 维，78.1% 补零）</td>
+                        <td>闭环 <span class="pos">70.0% / 73.5%</span><br>（vs Dense 70.0%，完全无损）</td>
+                        <td>动作扰动 <span class="neg">26.0% (−44.0 pp)</span><br>状态扰动 <span class="neg">11.0% (−59.0 pp)</span></td>
+                        <td>无需非零草稿值，但共享输入线性层未屏蔽补零维，任何残余噪声均灾难性直通真实关节</td>
+                    </tr>
+                    <tr>
+                        <td><strong>具身专属 MLP 隔离</strong><br>GR00T-N1.7-LIBERO（132 维，94.7% 补零）</td>
+                        <td>闭环 <span class="pos">96.5% / 96.0%</span><br>（vs Dense 96.0%，<em>p</em> = 1.000）</td>
+                        <td>动作扰动 <span class="pos">95.5%</span> · 状态 <span class="pos">95.5%</span><br>（均 <em>p</em> = 1.000，无损免疫）</td>
+                        <td>单具身 <code>CategorySpecificMLP</code> 在微调中将 125 个恒零维彻底解耦，实现近乎完全隔离</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h4>（3）双向 DiT 动作块尾部寄存器与 Qwen3-VL 动态视觉汇（NVIDIA GR00T N1.5 / N1.6 / N1.7）</h4>
+        <p>
+            跨模型对照中最具启发性的一组反差来自<strong>动作块的“未执行未来尾部”</strong>：在因果动作专家 <code>SmolVLA-LIBERO</code>（<code>chunk_size=50, n_action_steps=1</code>）的 200 局闭环中，截断尾部 40 步（<code>smol_chunk_tail_drop_10</code>）取得 <strong>70.5%（+0.5 pp，<em>p</em> = 1.000）</strong>，证实因果尾部毫无反向作用；但在采用 <strong>32 层双向自注意 DiT 的 <code>GR00T-N1.7-LIBERO</code></strong>（<code>action_horizon=40</code>、每次只执行前 8 步）上，仅屏蔽尾部时间步 <code>8..39</code> 向执行步的自注意力，闭环成功率便暴跌 <strong>−14.0 pp</strong>，同时因果 Qwen3-VL 的高注意视觉汇在跨任务替换下直接引发长视野任务坍塌：
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>GR00T-N1.7-LIBERO 关键闭环臂（200 局配对）</th>
+                        <th class="num-col">Spatial</th>
+                        <th class="num-col">Object</th>
+                        <th class="num-col">Goal</th>
+                        <th class="num-col">Long</th>
+                        <th class="num-col">总计 (200)</th>
+                        <th>相对 Dense（精确 McNemar <em>p</em>）</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>g17_dense</code>（官方 4 套件基线）</td>
+                        <td class="num-col">96%</td>
+                        <td class="num-col">98%</td>
+                        <td class="num-col">94%</td>
+                        <td class="num-col">96%</td>
+                        <td class="num-col"><strong>96.0%</strong> (192)</td>
+                        <td>官方基线（<code>reset_mismatches = 0</code>）</td>
+                    </tr>
+                    <tr>
+                        <td><strong><code>g17_horizon_tail_mask</code></strong>（屏蔽尾部步 <code>8..39</code>）</td>
+                        <td class="num-col">94%</td>
+                        <td class="num-col neg">72%</td>
+                        <td class="num-col">88%</td>
+                        <td class="num-col neg">74%</td>
+                        <td class="num-col neg">82.0% (164)</td>
+                        <td><span class="neg">−14.0 pp</span>（7/35，<em>p</em> = 1.51×10<sup>−5</sup>，CI [−20.0, −8.5]）</td>
+                    </tr>
+                    <tr>
+                        <td><code>g17_drop_top25_sink</code>（删 top-25% 视觉汇）</td>
+                        <td class="num-col">98%</td>
+                        <td class="num-col">96%</td>
+                        <td class="num-col">90%</td>
+                        <td class="num-col">86%</td>
+                        <td class="num-col">92.5% (185)</td>
+                        <td>−3.5 pp（<em>p</em> = 0.167）</td>
+                    </tr>
+                    <tr>
+                        <td><strong><code>g17_shuffle_top25_sink</code></strong>（跨任务换视觉汇）</td>
+                        <td class="num-col">86%</td>
+                        <td class="num-col neg">62%</td>
+                        <td class="num-col neg">58%</td>
+                        <td class="num-col neg">10%</td>
+                        <td class="num-col neg">54.0% (108)</td>
+                        <td><span class="neg">−42.0 pp</span>（<em>p</em> = 5.86×10<sup>−21</sup>；vs <code>drop</code> −38.5 pp）</td>
+                    </tr>
+                    <tr>
+                        <td><code>g17_actpad_clamp_zero</code> / <code>shuffle_step</code></td>
+                        <td class="num-col">100% / 100%</td>
+                        <td class="num-col">96% / 96%</td>
+                        <td class="num-col">96% / 98%</td>
+                        <td class="num-col">92% / 88%</td>
+                        <td class="num-col pos">96.0% / 95.5%</td>
+                        <td>+0.0 / −0.5 pp（<em>p</em> = 1.000，具身 MLP 隔离）</td>
+                    </tr>
+                    <tr>
+                        <td><code>g17_keep25_bare</code> → <code>uncal</code> → <code>cal</code></td>
+                        <td class="num-col">96/98/94%</td>
+                        <td class="num-col">96/96/98%</td>
+                        <td class="num-col">94/96/92%</td>
+                        <td class="num-col">74/70/<strong>78%</strong></td>
+                        <td class="num-col">90.0 / 90.0 / <strong>90.5%</strong></td>
+                        <td>因果 Qwen3-VL 0% 黑边边界（+0.5 pp，<em>p</em> = 1.000）</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
         <p>
-            最后，第三项阴性对照同样清晰过关：在 <code>smolvla_libero</code>（<code>chunk_size=50, n_action_steps=1</code>）的 200 局闭环中，将预测块长截断至 10 步（<code>smol_chunk_tail_drop_10</code>）取得 <strong>70.5%（141/200，+0.5 pp，<em>p</em> = 1.000）</strong>，证实因果行动专家的尾部未来步词元不会反向充当当前执行步的隐式寄存器。
+            三代预训练基座离线探测同样印证了双向 DiT 时间尾部的因果路径：在 <code>GR00T-N1.7-3B</code> 上，仅掩码尾部自注意（<code>horizon_tail_mask_self_attn</code>）与物理截断尾部（<code>horizon_tail_drop</code>）的动作偏移四位小数一致（双臂 <code>2.1986</code> 对 <code>2.1992</code>，单臂 <code>0.5618</code> 对 <code>0.5621</code>），说明 100% 的退化都经由双向自注意反向注入；在 <code>N1.5</code> 与 <code>N1.6</code> 上扰动尾部噪声更令 RMSE 飙升至 <code>0.348～0.369</code>。
         </p>
 
-        <h2 id="takeaways">四、给 VLA 研究者与工程实践者的四条直接启示</h2>
+        <h2 id="takeaways">四、给 VLA 研究者与工程实践者的五条直接启示</h2>
 
         <div class="takeaways">
             <div class="takeaway-card">
                 <span class="takeaway-num">启示 01</span>
-                <h4>视觉词元剪枝绝不要“裸删”填充块或低语言注意词元</h4>
-                <p>无论模型有没有 letterbox 黑边，双向视觉前缀与扩散交叉注意都会自发形成承重隐式寄存器。把被丢弃词元分组均值聚合成少量寄存器，并在前缀自注意与动作头交叉注意上双向加 <code>+log(m)</code>，零训练即可在 5 大闭环底座上一致收获 +6.5～+29.0 pp 增益。</p>
+                <h4>视觉词元剪枝绝不要“裸删”，并认清 <code>+log(m)</code> 的生效边界</h4>
+                <p>在双向视觉前缀（PaliGemma / 双向 Llama-2 / SmolVLM2）或大面积黑边／未屏蔽空相机（含 RDT-1B 与 GR00T 离线黑边）上，将丢弃词元聚合成少量寄存器并双向加 <code>+log(m)</code>，零训练即可在 5 大闭环底座上一致收获 +6.5～+29.0 pp 增益；在因果 Qwen3-VL 0% 黑边底座上，防护重心则转向不可错配的动态视觉汇。</p>
             </div>
             <div class="takeaway-card">
                 <span class="takeaway-num">启示 02</span>
                 <h4>把多相机接口的 <code>attention_mask</code> 当作一等安全边界</h4>
-                <p>未受训于空槽分布的推理路径一旦漏传空相机掩码，可以把 70% 的策略瞬间打到 0.5%；而训练期默认 <code>img_mask=None</code> 的纯 DiT 模型（如 RDT-1B）已将空相机固化为 31%～52% 的压舱池，推理加速时不能硬 mask，必须用 <code>+log(m)</code> 折叠守恒质量。</p>
+                <p>未受训于空槽分布的推理路径一旦漏传空相机掩码，可以把 70% 的 SmolVLA 瞬间打到 0.5%、让 GR00T-N1.7 离线偏移放大 10 倍；而训练期默认 <code>img_mask=None</code> 的纯 DiT（如 RDT-1B）已将空相机固化为 31%～52% 压舱池，加速时不能硬 mask，须用 <code>+log(m)</code> 折叠守恒质量。</p>
             </div>
             <div class="takeaway-card">
                 <span class="takeaway-num">启示 03</span>
-                <h4>警惕高维统一动作／状态空间中的超高比例补零维</h4>
-                <p>在 SmolVLA 类接口中，工程部署须确保状态与动作补零维严格置零，防止传感器残留或数值漂移通过无遮蔽线性层污染真实关节；在 RDT-1B 类全宽 DiT 中，若计划裁剪输出维度加速去噪，需先审计模型是否依赖补零维充当隐式草稿本。</p>
+                <h4>按架构形态分级治理高维统一动作／状态空间补零维</h4>
+                <p>共享线性层的 SmolVLA 务必在部署端严格置零输入补零维；共享全宽 DiT（RDT-1B、预训练 GR00T-N1.7-3B）的补零维已被 AdaNorm/FFN 征用为去噪草稿本，裁剪维度前须做耦合审计或开启 <code>strict_action_padding_mask</code> 重训；而 GR00T-N1.7-LIBERO 所用的具身专属 <code>CategorySpecificMLP</code> 微调可天然实现近乎完全的补零隔离。</p>
             </div>
             <div class="takeaway-card">
                 <span class="takeaway-num">启示 04</span>
+                <h4>切勿为加速而随意截断双向 DiT 的“未执行”动作块尾部</h4>
+                <p>因果动作专家（SmolVLA）可无损截断未来尾部步，但在双向自注意 DiT（GR00T N1.5 / N1.6 / N1.7）中，看似算完即弃的尾部时间步反向塑造前序执行动作，屏蔽尾部会直接造成 −14.0 pp 闭环掉点（Object −26 pp、Long −22 pp）。</p>
+            </div>
+            <div class="takeaway-card wide">
+                <span class="takeaway-num">启示 05</span>
                 <h4>离线同状态误差会说谎，因果拆解与配对闭环缺一不可</h4>
-                <p>最初 Motus 的离线面板曾给出“加黑边变差”的误导性信号；只有把 <code>drop</code>、<code>shuffle</code>、<code>uncal</code>、<code>cal_both</code> 放进同初始状态哈希的严格配对闭环，跨底座的真实力学规律才会完整浮现。</p>
+                <p>最初 Motus 的离线面板曾给出“加黑边变差”的误导性信号，预训练基座与微调闭环在补零敏感度上也存在显著分化；只有把 <code>drop</code>、<code>shuffle</code>、<code>uncal</code>、<code>cal_both</code> 与阴性对照放进同初始状态哈希的严格配对闭环，跨底座的真实力学规律才会完整浮现。</p>
             </div>
         </div>
     </main>
