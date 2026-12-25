@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>别急着删掉那块纯黑填充：VLA 与世界动作模型中隐式寄存器的发现、因果拆解与八底座实证</title>
-    <meta name="description" content="从一块纯黑 letterbox 填充引发的反常出发，横跨 8 个独立 VLA／WAM 架构家族（含 NVIDIA GR00T N1.5/N1.6/N1.7 与开源世界动作模型 NVIDIA Cosmos-Policy）、90 个闭环实验臂、18,000 局配对闭环，揭示图像黑边、空相机、动作空间补零、双向 DiT 尾部与 WAM 空白／未来世界潜帧的隐式寄存器机制及零训练 +log(m) 解法。">
+    <title>别急着删掉那块纯黑填充：VLA 与世界动作模型中隐式寄存器的发现、因果拆解与九底座实证</title>
+    <meta name="description" content="从一块纯黑 letterbox 填充引发的反常出发，横跨 9 个独立 VLA／WAM 架构家族（含 GR00T N1.5/N1.6/N1.7、双向 WAM Cosmos-Policy 与因果流式 WAM LingBot-VA）、104 个闭环实验臂、19,400 局配对闭环，揭示广义填充、双向与因果 WAM 的隐式寄存器机制及零训练 +log(m) 解法。">
     <style>
         :root {
             --bg: #fcfbf9;
@@ -460,41 +460,41 @@
             <nav class="toc-nav" aria-label="文章目录">
                 <a href="#intuition">一、直觉与反常</a>
                 <a href="#design">二、实验设计</a>
-                <a href="#results">三、八底座实证结果</a>
-                <a href="#wam">四、WAM 颠覆发现</a>
+                <a href="#results">三、九底座实证结果</a>
+                <a href="#wam">四、双范式 WAM 对决</a>
                 <a href="#takeaways">五、工程启示</a>
             </nav>
         </div>
     </header>
 
     <section class="hero">
-        <span class="eyebrow">VLA &amp; World Action Model Interpretability · 2026-12-24</span>
-        <h1>别急着删掉那块纯黑填充：VLA 与世界动作模型中隐式寄存器的发现、因果拆解与八底座实证</h1>
+        <span class="eyebrow">VLA &amp; World Action Model Interpretability · 2026-12-25</span>
+        <h1>别急着删掉那块纯黑填充：VLA 与世界动作模型中隐式寄存器的发现、因果拆解与九底座实证</h1>
         <p class="hero-lead">
-            在给视觉—语言—动作 (VLA) 或世界动作模型 (WAM) 做加速时，全社区都默认 letterbox 黑边、空相机、动作补零维、双向 DiT 尾部以及 WAM 的空白／未执行未来潜帧是“多余废料”。但在横跨 <strong>8 个独立 VLA／WAM 家族（含 GR00T N1.5/N1.6/N1.7 与 Cosmos-Policy WAM）、18,000 局封存配对闭环</strong>的因果实验中：删去 25% 黑边暴跌 18～36.5 pp；在 Cosmos-Policy 上删去 75% 真实相机画面仍能拿到 79.0%，而删去显式 <code>blank</code> 帧或屏蔽未执行未来世界帧却直接坍塌至 <strong>0.0% / 8.0%</strong>——可把它们跨任务替换为他图同类帧竟保持 <strong>98.0%～98.5% 零损耗</strong>！
+            从一块占画面 25% 的纯黑 letterbox 填充出发，这项研究横跨 <strong>9 个独立 VLA／WAM 家族（7 大 VLA + 2 类开源 WAM）、104 个实验臂、19,400 局封存配对闭环</strong>，最终在两类世界动作模型上捕获到惊人的镜像反转：在双向联合扩散 WAM（<code>Cosmos-Policy</code>）上，屏蔽未来世界帧暴跌至 <strong>14.5%</strong>、跨任务替换却保持 <strong>98.5% 零损耗</strong>；而在两阶段因果流式 WAM（<code>LingBot-VA</code>）上，未来想象帧屏蔽与跨任务替换<strong>双双归零（0.0%）</strong>，首帧 KV 屏蔽无损（<strong>94.0%</strong>）但跨任务投毒暴跌至 <strong>23.0%</strong>，且 75% 历史 KV 裸删依然 <strong>97.0% 无损</strong>！
         </p>
         <div class="meta-row">
             <span>作者：Pengjin2005 (JynP)</span>
-            <span>日期：2026 年 12 月 24 日</span>
-            <span>涵盖底座：Motus π<sub>0.5</sub> · FlashVLA π<sub>0.5</sub> · OpenPI π<sub>0.5</sub> · OpenVLA-OFT 7.5B · SmolVLA 0.45B · RDT-1B · GR00T N1.5/N1.6/N1.7 · Cosmos-Policy WAM</span>
+            <span>日期：2026 年 12 月 25 日</span>
+            <span>涵盖底座：Motus π<sub>0.5</sub> · FlashVLA π<sub>0.5</sub> · OpenPI π<sub>0.5</sub> · OpenVLA-OFT 7.5B · SmolVLA 0.45B · RDT-1B · GR00T N1.5/N1.6/N1.7 · Cosmos-Policy WAM · LingBot-VA WAM</span>
         </div>
 
         <div class="stat-strip">
             <div class="stat-card">
-                <div class="stat-value">8 大家族</div>
-                <div class="stat-label">7 大 VLA + 3D 视频扩散 WAM</div>
+                <div class="stat-value">9 大家族</div>
+                <div class="stat-label">7 大 VLA + 双向／因果 2 类 WAM</div>
             </div>
             <div class="stat-card">
-                <div class="stat-value">18,000 局</div>
-                <div class="stat-label">90 臂严格同源配对闭环评测</div>
+                <div class="stat-value">19,400 局</div>
+                <div class="stat-label">104 臂严格同源配对闭环评测</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value">6 / 6 双向</div>
                 <div class="stat-label">零训练 +log(m) 全胜（WAM +31.5 pp）</div>
             </div>
             <div class="stat-card">
-                <div class="stat-value">14.5% vs 98.5%</div>
-                <div class="stat-label">WAM 未来帧屏蔽暴跌 vs 跨任务换帧无损</div>
+                <div class="stat-value">98.5% vs 0%</div>
+                <div class="stat-label">双向 vs 因果 WAM 未来帧换图镜像反转</div>
             </div>
         </div>
     </section>
@@ -664,9 +664,9 @@
             实验在各底座上均安排严格同词元数的四级对照：<code>裸删 (drop)</code> → <code>均值折叠无标定 (uncal)</code> → <code>均值折叠 + ln(m) 双向标定 (cal_both)</code> → <code>广播回全部原始 RoPE 位置 (broadcast_native_pos)</code>。最后一项用于精准剥离“位置编码数量”与“softmax 质量权重”的贡献。
         </p>
 
-        <h3>4. 八底座（VLA + WAM）跨架构矩阵与三项阴性对照</h3>
+        <h3>4. 九底座（7 VLA + 2 WAM）跨架构矩阵与三项阴性对照</h3>
         <p>
-            实验覆盖 6 类完全独立的模型架构（涵盖 7 大 VLA 与首个纯 3D 视频扩散世界动作模型 WAM）与 2 套主流仿真基准，所有权重均逐字节核对官方 LFS SHA-256，所有闭环实验强制逐局匹配相同初始状态哈希（零错配），统计检验统一采用精确双侧 McNemar 与 10,000 次分层自助 95% 置信区间；同时纳入三项阴性对照防止假阳性。
+            实验覆盖 7 类完全独立的模型架构（涵盖 7 大 VLA、双向 3D 视频扩散 WAM 与两阶段因果流式 MoT WAM）与 2 套主流仿真基准，所有权重均逐字节核对官方 LFS SHA-256，所有闭环实验强制逐局匹配相同初始状态哈希（零错配），统计检验统一采用精确双侧 McNemar 与 10,000 次分层自助 95% 置信区间；同时纳入三项阴性对照防止假阳性。
         </p>
 
         <div class="table-wrap">
@@ -723,16 +723,22 @@
                         <td>三代基座各 <strong>40 场景</strong> + N1.7-LIBERO 80 点 + <strong>13 臂 2,600 局</strong>闭环</td>
                     </tr>
                     <tr>
-                        <td><strong>NVIDIA Cosmos-Policy<br>(WAM, 2B)</strong></td>
-                        <td>Wan2.1 VAE + <strong>双向 28L 3D 视频扩散 DiT</strong>（无独立动作头）</td>
+                        <td><strong>NVIDIA Cosmos-Policy<br>(双向 WAM, 2B)</strong></td>
+                        <td>Wan2.1 VAE + <strong>双向 28L 3D 视频扩散 DiT</strong></td>
                         <td>位置 0 显式 <code>blank</code> 潜帧 + 4 帧未执行未来世界／价值潜帧（9 帧占 5 帧）</td>
                         <td>80 检查点 × 15 臂离线 + <strong>15 臂 3,000 局</strong> LIBERO 闭环</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Robbyant LingBot-VA<br>(因果流式 WAM, 5B)</strong></td>
+                        <td>Wan2.2 VAE + UMT5 + <strong>因果两阶段 30L MoT + KV-Cache</strong></td>
+                        <td>阶段一未来视频 <code>is_pred</code> + 首帧零动作 KV + 76.7% 动作补零（30 维）</td>
+                        <td>40 检查点 × 14 臂离线 + <strong>14 臂 1,400 局</strong> LIBERO-10 闭环</td>
                     </tr>
                 </tbody>
             </table>
         </div>
 
-        <h2 id="results">三、实验结果：18,000 局闭环与八大 VLA／WAM 底座交出的答卷</h2>
+        <h2 id="results">三、实验结果：19,400 局闭环与九大 VLA／WAM 底座交出的答卷</h2>
 
         <h3>1. 破解最初的“FlashVLA vs Motus 符号反转”之谜</h3>
 
@@ -1136,10 +1142,16 @@
             三代预训练基座离线探测同样印证了双向 DiT 时间尾部的因果路径：在 <code>GR00T-N1.7-3B</code> 上，仅掩码尾部自注意（<code>horizon_tail_mask_self_attn</code>）与物理截断尾部（<code>horizon_tail_drop</code>）的动作偏移四位小数一致（双臂 <code>2.1986</code> 对 <code>2.1992</code>，单臂 <code>0.5618</code> 对 <code>0.5621</code>），说明 100% 的退化都经由双向自注意反向注入；在 <code>N1.5</code> 与 <code>N1.6</code> 上扰动尾部噪声更令 RMSE 飙升至 <code>0.348～0.369</code>。
         </p>
 
-        <h2 id="wam">四、延伸至世界动作模型（WAM）：Cosmos-Policy 3,000 局闭环颠覆直觉</h2>
+        <h2 id="wam">四、双范式世界动作模型（WAM）正面交锋：Cosmos-Policy vs LingBot-VA（4,400 局）</h2>
 
         <p>
-            将探针推向不含独立动作头的<strong>纯 3D 视频扩散世界动作模型——NVIDIA Cosmos-Policy（<code>Cosmos-Policy-LIBERO-Predict2-2B</code>）</strong>后，结果直接冲击了关于“世界模型为何有助于机器人控制”的默认假设。官方 LIBERO 模型将 9 帧视频潜序列（每帧 <code>14×14 = 196</code> 词元，共 <code>1,764</code> 词元）排列为：<code>0=blank · 1=curr_proprio · 2=curr_wrist · 3=curr_primary · 4=action · 5=future_proprio · 6=future_wrist · 7=future_primary · 8=value</code>。9 帧中共有 <strong>5 帧（55.6%）属于显式空白占位帧 0 或直接控制期不执行的未来世界／价值帧 5～8</strong>，80 检查点 28 层全量审计显示它们合计吸走了 <strong>48.08%</strong> 全序列注意力（动作帧查询占 <strong>30.54%</strong>）。
+            将探针同时推向两种截然不同的开源世界动作模型范式——<strong>双向联合扩散 WAM（NVIDIA <code>Cosmos-Policy-LIBERO-Predict2-2B</code>，3,000 局）</strong>与<strong>两阶段因果流式 WAM（Robbyant <code>LingBot-VA</code> Wan2.2-5B + KV-Cache，1,400 局 LIBERO-10）</strong>——结果呈现出教科书级别的<strong>镜像反转</strong>。
+        </p>
+
+        <h3>1. 双向联合扩散 WAM（Cosmos-Policy）：显式空白帧与未执行未来帧都是结构寄存器</h3>
+
+        <p>
+            官方 LIBERO 模型将 9 帧视频潜序列（每帧 <code>14×14 = 196</code> 词元，共 <code>1,764</code> 词元）排列为：<code>0=blank · 1=curr_proprio · 2=curr_wrist · 3=curr_primary · 4=action · 5=future_proprio · 6=future_wrist · 7=future_primary · 8=value</code>。9 帧中共有 <strong>5 帧（55.6%）属于显式空白占位帧 0 或直接控制期不执行的未来世界／价值帧 5～8</strong>，80 检查点 28 层全量审计显示它们合计吸走了 <strong>48.08%</strong> 全序列注意力（动作帧查询占 <strong>30.54%</strong>）。
         </p>
 
         <div class="table-wrap">
@@ -1260,10 +1272,61 @@
         </div>
 
         <div class="callout warn">
-            <div class="callout-title">WAM 核心拆解：删 75% 真实相机仍有 79.0%，删空白帧或屏蔽未来帧却归零，但跨任务换掉它们竟零损耗！</div>
+            <div class="callout-title">双向 WAM 拆解：删 75% 真实相机仍有 79.0%，删空白帧或屏蔽未来帧却归零，但跨任务换掉它们竟零损耗！</div>
             <p>
                 仅看“屏蔽未来世界帧 5～7 暴跌 −83.5 pp”，极易误判为“未来视频推演正在指导动作”；但把帧 5～7 在层 2 替换为<strong>完全不同任务的未来帧</strong>（<code>cp_future_world_shuffle_l2</code>），闭环竟毫无损耗地维持 <strong>98.5%（197/200）</strong>——而对<em>当前</em>观测视觉汇施加完全相同的层 2 替换（<code>cp_obs_shuffle_top25_sink</code>）立刻暴跌至 <strong>12.5%</strong>。双控铁证说明：在深层 3D 视频 DiT 中，显式 <code>blank</code> 帧 0 是任务无关的 196 位置 2D-RoPE 空间锚平面，而未来世界帧 5～7 绝大部分承重作用来自<strong>任务无关的概率压舱与结构寄存器</strong>，因此仅用 4 个 <code>+log(196)</code> 校准寄存器即可在 196 倍压缩下直接拉回 <strong>+31.5 pp</strong>。
             </p>
+        </div>
+
+        <h3>2. 两阶段因果流式 WAM（LingBot-VA，1,400 局）：与双向 WAM 的全面镜像反转</h3>
+
+        <p>
+            而在采用“阶段一 20 步因果生成未来视频（写入 <code>is_pred=True</code> KV）→ 阶段二 50 步逆动力学出动作”解耦架构的 <strong>Robbyant LingBot-VA（Wan2.2-5B）</strong>上，14 臂 × 100 局 = <strong>1,400 局官方 <code>libero_10</code> 闭环</strong>（跨 GPU 70 局重叠样本取得 70/70 成败与精确步数全等）交出了与 <code>Cosmos-Policy</code> 截然相反的因果结构：
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>WAM 探测通道</th>
+                        <th>双向联合扩散 WAM（<code>Cosmos-Policy</code>，200 局）</th>
+                        <th>两阶段因果流式 WAM（<code>LingBot-VA</code>，<code>libero_10</code> 100 局）</th>
+                        <th>机制定性</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>原生基线</strong></td>
+                        <td><strong>98.0%</strong>（196/200）</td>
+                        <td><strong>97.0%</strong>（97/100）</td>
+                        <td>同处 SOTA 梯队</td>
+                    </tr>
+                    <tr>
+                        <td><strong>未来想象视频<br><code>mask</code> vs <code>shuffle</code></strong></td>
+                        <td><code>mask</code> <span class="neg">14.5%</span> vs <code>shuffle</code> <span class="pos">98.5%（无损！）</span><br><code>fold_cal (+log 196)</code> <span class="pos">41.0% (+31.5 pp)</span></td>
+                        <td><code>mask</code> <span class="neg">0.0%</span> vs <code>shuffle</code> <span class="neg">0.0%</span>（<em>p</em> = 1.26×10<sup>−29</sup>）<br><code>fold_cal</code> 离线降误 −56% 但闭环仍 <span class="neg">0.0%</span></td>
+                        <td><strong>架构分界</strong>：双向联合去噪把未来帧变压舱；两阶段因果 WAM <strong>真正依赖 2D 未来画面做逆动力学</strong></td>
+                    </tr>
+                    <tr>
+                        <td><strong>首帧占位／KV<br><code>mask</code> vs <code>shuffle</code></strong></td>
+                        <td><code>blank</code> 帧 0：<code>drop</code> <span class="neg">0.0%</span> vs <code>shuffle</code> <span class="pos">98.0%</span><br>（196 位置 2D-RoPE 空间锚）</td>
+                        <td><code>hist_init</code>：<code>mask</code> <span class="pos">94.0%</span>（<code>fold</code> <span class="pos">96%～97%</span>）<br>vs <code>shuffle</code> <span class="neg">23.0%（−74 pp，<em>p</em> = 2.04×10<sup>−21</sup>）</span></td>
+                        <td>因果流式首帧非压舱汇，但跨任务内容会劫持阶段一视频想象（动态上下文投毒）</td>
+                    </tr>
+                    <tr>
+                        <td><strong>30 维动作补零<br>（76.7% 补零）</strong></td>
+                        <td>（空间平铺视频潜帧）</td>
+                        <td><code>unclamped</code> <span class="pos">98.0%</span> vs <code>noise_step</code> <span class="neg">74.0%</span><br>（−23.0 pp，<em>p</em> = 5.65×10<sup>−6</sup>）</td>
+                        <td>共享 <code>action_embedder</code> 属<strong>开放线性通道</strong>（同 SmolVLA），依赖上游 <code>*= 0</code> 护盾</td>
+                    </tr>
+                    <tr>
+                        <td><strong>75% 历史视觉／KV 压缩</strong></td>
+                        <td><code>bare</code> 79.0% → <code>cal</code> <span class="pos">87.0% (+8.0 pp)</span></td>
+                        <td><strong><code>lva_hist_keep25_bare</code> <span class="pos">97.0%</span></strong><br>（+0.0 pp，<em>p</em> = 1.000，完全无损！）</td>
+                        <td>每块重想象新鲜未来视频，令 75% 历史 KV 高度冗余，可零训练裸删</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
 
         <h2 id="takeaways">五、给 VLA 与 WAM 研究者及工程实践者的六条直接启示</h2>
@@ -1282,7 +1345,7 @@
             <div class="takeaway-card">
                 <span class="takeaway-num">启示 03</span>
                 <h4>按架构形态分级治理高维统一动作／状态空间补零维</h4>
-                <p>共享线性层的 SmolVLA 务必在部署端严格置零输入补零维；共享全宽 DiT（RDT-1B、预训练 GR00T-N1.7-3B）的补零维已被 AdaNorm/FFN 征用为去噪草稿本，裁剪维度前须做耦合审计或开启 <code>strict_action_padding_mask</code> 重训；而 GR00T-N1.7-LIBERO 所用的具身专属 <code>CategorySpecificMLP</code> 微调可天然实现近乎完全的补零隔离。</p>
+                <p>共享线性层的 SmolVLA 与 LingBot-VA 务必在部署端严格置零输入补零维（注噪即掉 −23～−59 pp）；共享全宽 DiT（RDT-1B、预训练 GR00T-N1.7-3B）的补零维已被 AdaNorm/FFN 征用为草稿本；而 GR00T-N1.7-LIBERO 所用的具身专属 <code>CategorySpecificMLP</code> 微调可天然实现近乎完全的补零隔离。</p>
             </div>
             <div class="takeaway-card">
                 <span class="takeaway-num">启示 04</span>
@@ -1291,13 +1354,13 @@
             </div>
             <div class="takeaway-card">
                 <span class="takeaway-num">启示 05</span>
-                <h4>评估 WAM 必须用“屏蔽 vs 跨任务替换”拆解未来想象帧</h4>
-                <p>Cosmos-Policy 证明，屏蔽未来帧暴跌 −83.5 pp 并不等价于“未来推演内容指导控制”——跨任务替换仍达 98.5%。显式 <code>blank</code>（2D-RoPE 锚）与未执行未来帧多充当结构寄存器，为 WAM 推理加速指明了静态锚缓存与校准寄存器替代的新路径。</p>
+                <h4>评估 WAM 必须用“屏蔽 vs 跨任务替换”区分真前瞻与假压舱</h4>
+                <p>双向 <code>Cosmos-Policy</code>（屏蔽 14.5% vs 换帧 98.5%）的深层未来帧主要充当任务无关压舱寄存器；两阶段因果 <code>LingBot-VA</code>（屏蔽与换帧双双 0.0%）才真正读取未来视频做逆动力学解码，且其 75% 历史 KV 可零训练裸删无损（97.0%），但首帧 KV 须严防跨任务上下文投毒（−74 pp）。</p>
             </div>
             <div class="takeaway-card">
                 <span class="takeaway-num">启示 06</span>
                 <h4>离线同状态误差会说谎，因果拆解与配对闭环缺一不可</h4>
-                <p>最初 Motus 的离线面板曾给出“加黑边变差”的误导性信号，预训练基座与微调闭环在补零敏感度上也存在显著分化；只有把 <code>drop</code>、<code>shuffle</code>、<code>uncal</code>、<code>cal</code> 与阴性／阳性对照放进严格配对闭环，跨底座的真实力学规律才会完整浮现。</p>
+                <p>最初 Motus 的离线面板曾给出“加黑边变差”的误导性信号，LingBot-VA 未来帧 4 寄存器折叠离线降误 −56% 却闭环 0%；只有把 <code>drop</code>、<code>shuffle</code>、<code>uncal</code>、<code>cal</code> 与阴性／阳性对照放进严格配对闭环，跨底座的真实力学规律才会完整浮现。</p>
             </div>
         </div>
     </main>
