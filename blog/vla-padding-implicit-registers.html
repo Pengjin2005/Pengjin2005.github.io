@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>别急着删掉那块纯黑填充：VLA 与世界动作模型中隐式寄存器的发现、因果拆解与九底座实证</title>
-    <meta name="description" content="从一块纯黑 letterbox 填充引发的反常出发，横跨 9 个独立 VLA／WAM 架构家族（含 GR00T N1.5/N1.6/N1.7、双向 WAM Cosmos-Policy 与因果流式 WAM LingBot-VA）、104 个闭环实验臂、19,400 局配对闭环，揭示广义填充、双向与因果 WAM 的隐式寄存器机制及零训练 +log(m) 解法。">
+    <meta name="description" content="从一块纯黑 letterbox 填充引发的反常出发，横跨 9 个独立 VLA／WAM 架构家族（含 GR00T N1.5/N1.6/N1.7、双向 WAM Cosmos-Policy 与因果流式 WAM LingBot-VA）、108 个闭环实验臂、20,200 局配对闭环（含 800 局 3D-RoPE 因子分解），揭示广义填充、双向与因果 WAM 的隐式寄存器机制及零训练 +log(m) 解法。">
     <style>
         :root {
             --bg: #fcfbf9;
@@ -471,7 +471,7 @@
         <span class="eyebrow">VLA &amp; World Action Model Interpretability · 2026-12-25</span>
         <h1>别急着删掉那块纯黑填充：VLA 与世界动作模型中隐式寄存器的发现、因果拆解与九底座实证</h1>
         <p class="hero-lead">
-            从一块占画面 25% 的纯黑 letterbox 填充出发，这项研究横跨 <strong>9 个独立 VLA／WAM 家族（7 大 VLA + 2 类开源 WAM）、104 个实验臂、19,400 局封存配对闭环</strong>，最终在两类世界动作模型上捕获到惊人的镜像反转：在双向联合扩散 WAM（<code>Cosmos-Policy</code>）上，屏蔽未来世界帧暴跌至 <strong>14.5%</strong>、跨任务替换却保持 <strong>98.5% 零损耗</strong>；而在两阶段因果流式 WAM（<code>LingBot-VA</code>）上，未来想象帧屏蔽与跨任务替换<strong>双双归零（0.0%）</strong>，首帧 KV 屏蔽无损（<strong>94.0%</strong>）但跨任务投毒暴跌至 <strong>23.0%</strong>，且 75% 历史 KV 裸删依然 <strong>97.0% 无损</strong>！
+            从一块占画面 25% 的纯黑 letterbox 填充出发，这项研究横跨 <strong>9 个独立 VLA／WAM 家族（7 大 VLA + 2 类开源 WAM）、108 个实验臂、20,200 局封存配对闭环</strong>，最终在两类世界动作模型上捕获到惊人的镜像反转，并经 800 局 3D-RoPE 因子分解彻底拆清机理：在双向联合扩散 WAM（<code>Cosmos-Policy</code>）上，屏蔽未来世界帧暴跌至 <strong>14.5%</strong>，跨任务替换（<strong>98.5%</strong>）甚至<strong>彻底抹除全部 2D 空间 RoPE（97.5%）</strong>却皆无损；而在两阶段因果流式 WAM（<code>LingBot-VA</code>）上，未来想象帧屏蔽与跨任务替换<strong>双双归零（0.0%）</strong>，首帧 KV 屏蔽无损（<strong>94.0%</strong>）但跨任务投毒暴跌至 <strong>23.0%</strong>，且 75% 历史 KV 裸删依然 <strong>97.0% 无损</strong>！
         </p>
         <div class="meta-row">
             <span>作者：Pengjin2005 (JynP)</span>
@@ -485,8 +485,8 @@
                 <div class="stat-label">7 大 VLA + 双向／因果 2 类 WAM</div>
             </div>
             <div class="stat-card">
-                <div class="stat-value">19,400 局</div>
-                <div class="stat-label">104 臂严格同源配对闭环评测</div>
+                <div class="stat-value">20,200 局</div>
+                <div class="stat-label">108 臂严格同源配对闭环评测</div>
             </div>
             <div class="stat-card">
                 <div class="stat-value">6 / 6 双向</div>
@@ -738,7 +738,7 @@
             </table>
         </div>
 
-        <h2 id="results">三、实验结果：19,400 局闭环与九大 VLA／WAM 底座交出的答卷</h2>
+        <h2 id="results">三、实验结果：20,200 局闭环与九大 VLA／WAM 底座交出的答卷</h2>
 
         <h3>1. 破解最初的“FlashVLA vs Motus 符号反转”之谜</h3>
 
@@ -1142,10 +1142,10 @@
             三代预训练基座离线探测同样印证了双向 DiT 时间尾部的因果路径：在 <code>GR00T-N1.7-3B</code> 上，仅掩码尾部自注意（<code>horizon_tail_mask_self_attn</code>）与物理截断尾部（<code>horizon_tail_drop</code>）的动作偏移四位小数一致（双臂 <code>2.1986</code> 对 <code>2.1992</code>，单臂 <code>0.5618</code> 对 <code>0.5621</code>），说明 100% 的退化都经由双向自注意反向注入；在 <code>N1.5</code> 与 <code>N1.6</code> 上扰动尾部噪声更令 RMSE 飙升至 <code>0.348～0.369</code>。
         </p>
 
-        <h2 id="wam">四、双范式世界动作模型（WAM）正面交锋：Cosmos-Policy vs LingBot-VA（4,400 局）</h2>
+        <h2 id="wam">四、双范式世界动作模型（WAM）正面交锋与 3D-RoPE 因果分解（5,200 局）</h2>
 
         <p>
-            将探针同时推向两种截然不同的开源世界动作模型范式——<strong>双向联合扩散 WAM（NVIDIA <code>Cosmos-Policy-LIBERO-Predict2-2B</code>，3,000 局）</strong>与<strong>两阶段因果流式 WAM（Robbyant <code>LingBot-VA</code> Wan2.2-5B + KV-Cache，1,400 局 LIBERO-10）</strong>——结果呈现出教科书级别的<strong>镜像反转</strong>。
+            将探针同时推向两种截然不同的开源世界动作模型范式——<strong>双向联合扩散 WAM（NVIDIA <code>Cosmos-Policy-LIBERO-Predict2-2B</code>，19 臂 3,800 局）</strong>与<strong>两阶段因果流式 WAM（Robbyant <code>LingBot-VA</code> Wan2.2-5B + KV-Cache，14 臂 1,400 局 LIBERO-10）</strong>——结果呈现出教科书级别的<strong>镜像反转</strong>，并首次用 2×2 因子分解彻底理清了 3D-RoPE 位置编码与帧内多键子空间的各自贡献。
         </p>
 
         <h3>1. 双向联合扩散 WAM（Cosmos-Policy）：显式空白帧与未执行未来帧都是结构寄存器</h3>
@@ -1274,11 +1274,83 @@
         <div class="callout warn">
             <div class="callout-title">双向 WAM 拆解：删 75% 真实相机仍有 79.0%，删空白帧或屏蔽未来帧却归零，但跨任务换掉它们竟零损耗！</div>
             <p>
-                仅看“屏蔽未来世界帧 5～7 暴跌 −83.5 pp”，极易误判为“未来视频推演正在指导动作”；但把帧 5～7 在层 2 替换为<strong>完全不同任务的未来帧</strong>（<code>cp_future_world_shuffle_l2</code>），闭环竟毫无损耗地维持 <strong>98.5%（197/200）</strong>——而对<em>当前</em>观测视觉汇施加完全相同的层 2 替换（<code>cp_obs_shuffle_top25_sink</code>）立刻暴跌至 <strong>12.5%</strong>。双控铁证说明：在深层 3D 视频 DiT 中，显式 <code>blank</code> 帧 0 是任务无关的 196 位置 2D-RoPE 空间锚平面，而未来世界帧 5～7 绝大部分承重作用来自<strong>任务无关的概率压舱与结构寄存器</strong>，因此仅用 4 个 <code>+log(196)</code> 校准寄存器即可在 196 倍压缩下直接拉回 <strong>+31.5 pp</strong>。
+                仅看“屏蔽未来世界帧 5～7 暴跌 −83.5 pp”，极易误判为“未来视频推演正在指导动作”；但把帧 5～7 在层 2 替换为<strong>完全不同任务的未来帧</strong>（<code>cp_future_world_shuffle_l2</code>），闭环竟毫无损耗地维持 <strong>98.5%（197/200）</strong>——而对<em>当前</em>观测视觉汇施加完全相同的层 2 替换（<code>cp_obs_shuffle_top25_sink</code>）立刻暴跌至 <strong>12.5%</strong>。双控铁证说明：在深层 3D 视频 DiT 中，未来世界帧 5～7 绝大部分承重作用来自<strong>任务无关的概率压舱与结构寄存器</strong>，因此仅用 4 个 <code>+log(196)</code> 校准寄存器即可在 196 倍压缩下直接拉回 <strong>+31.5 pp</strong>。
             </p>
         </div>
 
-        <h3>2. 两阶段因果流式 WAM（LingBot-VA，1,400 局）：与双向 WAM 的全面镜像反转</h3>
+        <h3>2. 追问：这是 Positional Embedding（3D-RoPE）的问题吗？（追加 4 臂 800 局 2×2 因子分解）</h3>
+
+        <p>
+            面对帧 0 折叠归零（0.0%）以及未来帧 <code>fold_r4_cal</code>（41.0%）与 <code>shuffle_l2</code>（98.5%）之间残留的 <strong>57.5 pp</strong> 缺口，最直觉的猜测是“单点折叠破坏了 3D-RoPE 空间相位对齐”。我们在 <code>Cosmos-Policy</code> 全部 28 层自注意力 <code>apply_rotary_pos_emb</code> 之前追加了精确的 <strong>2×2 充要条件检验（4 臂 × 200 局 = 800 局封存闭环 + 80 检查点回放，`cp_dense` 最大误差 0.0）</strong>，结果却直接证伪了“未来帧全靠 3D-RoPE”的直觉：
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cosmos-Policy 3D-RoPE 因子分解臂（200 局配对）</th>
+                        <th class="num-col">80 点离线 MAE</th>
+                        <th class="num-col">Spatial</th>
+                        <th class="num-col">Object</th>
+                        <th class="num-col">Goal</th>
+                        <th class="num-col">Long</th>
+                        <th class="num-col">总计 (200)</th>
+                        <th>核心统计结论（精确 McNemar）</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>cp_blank_prerope_const_broadcast_196</code>（常向量 + 原生 3D-RoPE）</td>
+                        <td class="num-col">0.23195</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0.0% (0)</td>
+                        <td>保留原生 3D-RoPE 仍归零（<em>p</em> = 1.99×10<sup>−59</sup>）</td>
+                    </tr>
+                    <tr>
+                        <td><code>cp_blank_keep196_center_rope</code>（保 196 键 + 坍缩 2D RoPE）</td>
+                        <td class="num-col">0.21855</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0%</td>
+                        <td class="num-col neg">0.0% (0)</td>
+                        <td>单拆 2D RoPE 亦归零 → <strong>帧 0 是“空间 K/V × 2D RoPE”联合与门</strong></td>
+                    </tr>
+                    <tr>
+                        <td><code>cp_future_and_value_prerope_const_broadcast_196</code>（常向量 + 原生 3D-RoPE）</td>
+                        <td class="num-col">0.04691</td>
+                        <td class="num-col">24%</td>
+                        <td class="num-col pos">98%</td>
+                        <td class="num-col">50%</td>
+                        <td class="num-col">50%</td>
+                        <td class="num-col">55.5% (111)</td>
+                        <td>保留 100% 原生 3D-RoPE 仍掉 <span class="neg">−42.5 pp</span>（<em>p</em> = 1.14×10<sup>−24</sup>）</td>
+                    </tr>
+                    <tr>
+                        <td><strong><code>cp_future_and_value_keep196_center_rope</code></strong>（保 196 键 + <strong>抹除全部 2D RoPE</strong>）</td>
+                        <td class="num-col pos">0.02384</td>
+                        <td class="num-col pos">92%</td>
+                        <td class="num-col pos">100%</td>
+                        <td class="num-col pos">98%</td>
+                        <td class="num-col pos">100%</td>
+                        <td class="num-col pos">97.5% (195)</td>
+                        <td>较原生仅 <strong>−0.5 pp（4/5，<em>p</em> = 1.000，完全无损！）</strong>；胜常向量 <span class="pos">+42.0 pp</span>（<em>p</em> = 2.25×10<sup>−24</sup>）、胜 <code>fold_cal</code> <span class="pos">+56.5 pp</span>（<em>p</em> = 8.31×10<sup>−32</sup>）</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="callout info">
+            <div class="callout-title">同一 28 层 DiT 内部竟并存两类寄存器：帧 5～8 靠“多键高秩子空间”（毁 2D RoPE 仍 97.5%），帧 0 是“空间 K/V × 2D RoPE”联合与门</div>
+            <p>
+                在未来世界 + 价值帧（帧 5～8）上，<strong>彻底抹除全部 784 个词元的 2D 空间 RoPE</strong>（全部压到帧中心 <code>(7,7)</code>）只要保留每帧 196 个异质 K/V 向量，闭环依然高达 <strong>97.5%（195/200，<em>p</em> = 1.000，Object 与 Long 双满分 50/50）</strong>；反过来保留 100% 原生 3D-RoPE 而把 K/V 压成 rank-1 常向量仅得 55.5%。至此，帧 5～8 总计 +90.0 pp 承重（8.0% → 98.0%）被精确三分解为：<strong><code>+log(196)</code> 质量守恒（+31.5 pp）+ 2D 空间 RoPE（+14.5 pp，次要）+ 帧内多键子空间高秩容量（+56.5 pp，直接补齐至 97.5% 无损）</strong>。而显式 <code>blank</code> 帧 0 截然不同：虽可跨任务互换（98.0%），但单拆空间 K/V 或单拆 2D RoPE 均直接归零（0/200）。
+            </p>
+        </div>
+
+        <h3>3. 两阶段因果流式 WAM（LingBot-VA，1,400 局）：与双向 WAM 的全面镜像反转</h3>
 
         <p>
             而在采用“阶段一 20 步因果生成未来视频（写入 <code>is_pred=True</code> KV）→ 阶段二 50 步逆动力学出动作”解耦架构的 <strong>Robbyant LingBot-VA（Wan2.2-5B）</strong>上，14 臂 × 100 局 = <strong>1,400 局官方 <code>libero_10</code> 闭环</strong>（跨 GPU 70 局重叠样本取得 70/70 成败与精确步数全等）交出了与 <code>Cosmos-Policy</code> 截然相反的因果结构：
